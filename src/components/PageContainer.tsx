@@ -1,10 +1,7 @@
-import { ReactNode, RefObject, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import type { ReactNode, RefObject } from "react";
 import { ShareButton } from "@/components/ShareButton";
-import { renderElement } from "@/lib/share";
-import { renderPage } from "@/lib/share-page";
 import { OFFSCREEN } from "@/lib/share-constants";
-import { SHARE_CARDS } from "@/components/share/registry";
+import { usePageShareCapture } from "@/hooks/usePageShareCapture";
 import { Box, Button, Flex } from "@radix-ui/themes";
 import { useLocation, useNavigate } from "react-router-dom";
 import { styled } from "@stitches/react";
@@ -39,39 +36,12 @@ const PageContainer = ({
   const previous = position.kind === "inside" ? position.previous : undefined;
   const next = position.kind === "inside" ? position.next : undefined;
   useStoryKeyboard(previous, next);
-  const pageRef = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  // One screen-shaped image per page: the page's own card, its registered card (built only when
-  // Share is tapped), or else the page itself.
-  const [building, setBuilding] = useState(false);
-  const Registered = SHARE_CARDS[pathname];
-  const card =
-    shareCard ??
-    (building && Registered ? <Registered bg={backgroundColor} /> : null);
-  const capture = async (): Promise<Blob> => {
-    if (shareRef?.current)
-      return renderElement(shareRef.current, { flat: true });
-    const lazy = !shareCard && !!Registered;
-    if (lazy) {
-      flushSync(() => setBuilding(true));
-      await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => resolve())
-      );
-    }
-    try {
-      // A card with no data renders nothing; fall back to the page.
-      if (cardRef.current?.firstElementChild)
-        return await renderElement(cardRef.current);
-      const box = boxRef.current;
-      return await renderPage(
-        pageRef.current ?? document.body,
-        box ? getComputedStyle(box).backgroundColor : "#4D2DFF"
-      );
-    } finally {
-      if (lazy) setBuilding(false);
-    }
-  };
+  const { card, cardRef, pageRef, boxRef, capture } = usePageShareCapture({
+    pathname,
+    backgroundColor,
+    shareRef,
+    shareCard,
+  });
 
   return (
     <Box
@@ -88,9 +58,7 @@ const PageContainer = ({
       </div>
       {card && (
         <div aria-hidden style={OFFSCREEN}>
-          <div ref={cardRef} data-share-capture="card">
-            {card}
-          </div>
+          <div ref={cardRef}>{card}</div>
         </div>
       )}
 
