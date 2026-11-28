@@ -12,6 +12,7 @@ import { LiveTvCard } from "./cards/LiveTvCard";
 import { MinutesCard } from "./cards/MinutesCard";
 import { MoviesCard } from "./cards/MoviesCard";
 import { MusicVideosCard } from "./cards/MusicVideosCard";
+import { NewThisYearCard } from "./cards/NewThisYearCard";
 import { OldestMovieCard } from "./cards/OldestMovieCard";
 import { OldestShowCard } from "./cards/OldestShowCard";
 import { ShowOfMonthCard } from "./cards/ShowOfMonthCard";
@@ -27,6 +28,7 @@ export const SHARE_CARDS: Record<string, ComponentType<CardProps>> = {
   "/critically-acclaimed": CriticalCard,
   "/oldest-movie": OldestMovieCard,
   "/oldest-show": OldestShowCard,
+  "/new-this-year": NewThisYearCard,
   "/holidays": HolidayCard,
   "/minutes-per-day": MinutesCard,
   "/show-of-the-month": ShowOfMonthCard,

@@ -1,10 +1,12 @@
 import { expect, type Download } from "@playwright/test";
 import { Given, When, Then } from "./fixtures";
+import { recordShareCaptures, shareCaptures } from "./share-capture";
 
 const SHARE = "Share this page";
 const downloads = new WeakMap<object, Promise<Download>>();
 
 When("I tap the Share button", async ({ page }) => {
+  await recordShareCaptures(page);
   await page.getByRole("button", { name: SHARE }).click();
 });
 
@@ -43,4 +45,19 @@ When("I close the share preview", async ({ page }) => {
 Given("there is no Share button", async ({ page }) => {
   await expect(page.getByRole("heading").first()).toBeVisible();
   await expect(page.getByRole("button", { name: SHARE })).toHaveCount(0);
+});
+
+Then(
+  "the image was drawn from the {string} card",
+  async ({ page }, title: string) => {
+    const captures = await shareCaptures(page);
+    expect(captures.map((c) => c.source)).toEqual(["card"]);
+    expect(captures[0].text).toContain(title);
+  }
+);
+
+Then("no word in the image is broken across lines", async ({ page }) => {
+  const captures = await shareCaptures(page);
+  expect(captures.length).toBeGreaterThan(0);
+  expect(captures.flatMap((c) => c.broken)).toEqual([]);
 });

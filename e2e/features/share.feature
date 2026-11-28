@@ -22,6 +22,13 @@ Feature: Share a page as an image
       | /punch-card    | wrapped-punch-card.png     |
       | /summary       | wrapped-summary.png        |
 
+  Scenario: New This Year shares its own card, not a squeezed copy of the page
+    When I open the "/new-this-year" page
+    And I tap the Share button
+    Then the share preview shows a 9:16 image
+    And the image was drawn from the "New This Year" card
+    And no word in the image is broken across lines
+
   Scenario: The preview closes and the page can be shared again
     When I open the "/audio" page
     And I tap the Share button

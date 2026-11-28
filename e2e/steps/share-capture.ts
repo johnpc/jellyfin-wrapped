@@ -1,0 +1,55 @@
+import type { Page } from "@playwright/test";
+
+/** What the share image was drawn from, recorded the moment it was put on the page. */
+export type ShareCapture = { source: string; text: string; broken: string[] };
+
+type Recorder = Window & { __shareCaptures?: ShareCapture[] };
+
+/**
+ * Watch for the element the share image is drawn from (`data-share-capture`) and record its
+ * source, its text and every word the layout split across two lines. It is measured as soon
+ * as it is added, before the capture removes it again.
+ */
+export async function recordShareCaptures(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const win = window as Recorder;
+    if (win.__shareCaptures) return;
+    const captures: ShareCapture[] = [];
+    win.__shareCaptures = captures;
+    const brokenWords = (root: Element): string[] => {
+      const broken: string[] = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const word of (node.textContent ?? "").matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          const lines = new Set(
+            [...range.getClientRects()]
+              .filter((r) => r.width > 0)
+              .map((r) => Math.round(r.top))
+          );
+          if (lines.size > 1) broken.push(word[0]);
+        }
+      }
+      return broken;
+    };
+    new MutationObserver((mutations) => {
+      for (const added of mutations.flatMap((m) => [...m.addedNodes])) {
+        if (!(added instanceof Element)) continue;
+        const found = added.matches("[data-share-capture]")
+          ? [added]
+          : [...added.querySelectorAll("[data-share-capture]")];
+        for (const el of found)
+          captures.push({
+            source: el.getAttribute("data-share-capture") ?? "",
+            text: el.textContent ?? "",
+            broken: brokenWords(el),
+          });
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+}
+
+export const shareCaptures = (page: Page): Promise<ShareCapture[]> =>
+  page.evaluate(() => (window as Recorder).__shareCaptures ?? []);
