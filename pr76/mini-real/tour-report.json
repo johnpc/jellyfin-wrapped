@@ -1,0 +1,148 @@
+{
+  "loadingMs": 59252,
+  "pages": [
+    {
+      "path": "/TopTen",
+      "h1": "Your Top 10 of 2026",
+      "imgs": 20
+    },
+    {
+      "path": "/first-watched",
+      "h1": "Where It Started",
+      "imgs": 1
+    },
+    {
+      "path": "/movies",
+      "h1": "You Watched 48 Movies",
+      "imgs": 47
+    },
+    {
+      "path": "/shows",
+      "h1": "You Watched 99 Shows",
+      "imgs": 20
+    },
+    {
+      "path": "/audio",
+      "h1": "You Listened to 311 Songs",
+      "imgs": 20
+    },
+    {
+      "path": "/music-videos",
+      "h1": "No Music Videos Watched",
+      "imgs": 0
+    },
+    {
+      "path": "/actors",
+      "h1": "Your Favorite Actors",
+      "imgs": 20
+    },
+    {
+      "path": "/genres",
+      "h1": "Your Top Genre: Drama",
+      "imgs": 20
+    },
+    {
+      "path": "/tv",
+      "h1": "You Watched 7 Live TV Channels",
+      "imgs": 0
+    },
+    {
+      "path": "/critically-acclaimed",
+      "h1": "Critically Acclaimed Content You Watched",
+      "imgs": 2
+    },
+    {
+      "path": "/oldest-movie",
+      "h1": "Oldest Movie You Watched",
+      "imgs": 1
+    },
+    {
+      "path": "/oldest-show",
+      "h1": "Oldest Show You Watched",
+      "imgs": 1
+    },
+    {
+      "path": "/new-this-year",
+      "h1": "New This Year",
+      "imgs": 40
+    },
+    {
+      "path": "/holidays",
+      "h1": "What You Watched on Holidays",
+      "imgs": 8
+    },
+    {
+      "path": "/minutes-per-day",
+      "h1": "Your Viewing Activity",
+      "imgs": 0
+    },
+    {
+      "path": "/show-of-the-month",
+      "h1": "Your Top Show Each Month",
+      "imgs": 12
+    },
+    {
+      "path": "/unfinished-shows",
+      "h1": "Shows You Started But Haven't Finished",
+      "imgs": 12
+    },
+    {
+      "path": "/device-stats",
+      "h1": "Your Viewing Devices",
+      "imgs": 0
+    },
+    {
+      "path": "/punch-card",
+      "h1": "Your Viewing Activity",
+      "imgs": 0
+    }
+  ],
+  "hide": {
+    "h1Before": "You Watched 48 Movies",
+    "h1After": "You Watched 47 Movies",
+    "h1Restored": "You Watched 48 Movies"
+  },
+  "timeline": [
+    {
+      "label": "splash",
+      "ms": 185
+    },
+    {
+      "label": "sign-in ok",
+      "ms": 969
+    },
+    {
+      "label": "prefetch finished",
+      "ms": 59662
+    },
+    {
+      "label": "story walked",
+      "ms": 73240
+    },
+    {
+      "label": "timeframe last month",
+      "ms": 75437
+    },
+    {
+      "label": "timeframe back to 12 months",
+      "ms": 75725
+    },
+    {
+      "label": "hide/unhide",
+      "ms": 76711
+    },
+    {
+      "label": "arrow right",
+      "ms": 76727
+    },
+    {
+      "label": "signed out",
+      "ms": 77148
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ]
+}
