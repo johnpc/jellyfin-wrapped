@@ -120,36 +120,32 @@ export const getMonthlyShowStats = async (): Promise<
     {}
   );
 
-  const monthlyStats = await Promise.all(
-    Object.entries(monthlyShowData).map(([month, data]) => {
-      let maxDuration = 0;
-      let topShowId = "";
+  const monthlyStats = Object.entries(monthlyShowData).map(([month, data]) => {
+    let maxDuration = 0;
+    let topShowId = "";
 
-      data.shows.forEach((duration: number, showId: string) => {
-        if (duration > maxDuration) {
-          maxDuration = duration;
-          topShowId = showId;
-        }
-      });
-
-      const topShow = shows.find(
-        (show: SimpleItemDto) => show.id === topShowId
-      );
-
-      if (!topShow) {
-        throw new Error(`Could not find show with ID ${topShowId}`);
+    data.shows.forEach((duration: number, showId: string) => {
+      if (duration > maxDuration) {
+        maxDuration = duration;
+        topShowId = showId;
       }
+    });
 
-      return {
-        month: new Date(month + "-01"),
-        topShow: {
-          item: topShow,
-          watchTimeMinutes: maxDuration / 60,
-        },
-        totalWatchTimeMinutes: data.totalDuration / 60,
-      };
-    })
-  );
+    const topShow = shows.find((show: SimpleItemDto) => show.id === topShowId);
+
+    if (!topShow) {
+      throw new Error(`Could not find show with ID ${topShowId}`);
+    }
+
+    return {
+      month: new Date(month + "-01"),
+      topShow: {
+        item: topShow,
+        watchTimeMinutes: maxDuration / 60,
+      },
+      totalWatchTimeMinutes: data.totalDuration / 60,
+    };
+  });
 
   return monthlyStats.sort((a, b) => b.month.getTime() - a.month.getTime());
 };
