@@ -8,8 +8,13 @@ import {
   useLocation,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SessionProvider } from "./features/session/SessionProvider";
+import { RequireSession } from "./features/session/RequireSession";
+import { SessionExpiredError } from "./features/session/jellyfinClient";
+import { TimeframeProvider } from "./features/timeframe/TimeframeProvider";
+import { HiddenItemsProvider } from "./features/hidden/HiddenItemsProvider";
 import SplashPage from "./components/pages/SplashPage";
-import ServerConfigurationPage from "./components/pages/ServerConfigurationPage";
+import SignInPage from "./features/session/SignInPage";
 import MoviesReviewPage from "./components/pages/MoviesReviewPage";
 import ShowReviewPage from "./components/pages/ShowReviewPage";
 import LiveTvReviewPage from "./components/pages/LiveTvReviewPage";
@@ -42,7 +47,9 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       refetchOnMount: false,
       refetchOnReconnect: false,
-      retry: 1,
+      // One retry for transient failures; none once the session is gone.
+      retry: (failureCount, error) =>
+        !(error instanceof SessionExpiredError) && failureCount < 1,
     },
   },
 });
@@ -90,10 +97,16 @@ function RootLayout() {
     >
       <ScrollToTop />
       <QueryClientProvider client={queryClient}>
-        <Theme>
-          <Navigation />
-          <Outlet />
-        </Theme>
+        <SessionProvider>
+          <TimeframeProvider>
+            <HiddenItemsProvider>
+              <Theme>
+                <Navigation />
+                <Outlet />
+              </Theme>
+            </HiddenItemsProvider>
+          </TimeframeProvider>
+        </SessionProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );
@@ -109,91 +122,96 @@ const router = createBrowserRouter([
       },
       {
         path: "/configure",
-        element: <ServerConfigurationPage />,
+        element: <SignInPage />,
       },
       {
-        path: "/loading",
-        element: <LoadingPage />,
-      },
-      {
-        path: "/first-watched",
-        element: <FirstWatchedPage />,
-      },
-      {
-        path: "/movies",
-        element: <MoviesReviewPage />,
-      },
-      {
-        path: "/oldest-show",
-        element: <OldestShowPage />,
-      },
-      {
-        path: "/oldest-movie",
-        element: <OldestMoviePage />,
-      },
-      {
-        path: "/shows",
-        element: <ShowReviewPage />,
-      },
-      {
-        path: "/tv",
-        element: <LiveTvReviewPage />,
-      },
-      {
-        path: "/audio",
-        element: <AudioReviewPage />,
-      },
-      {
-        path: "/critically-acclaimed",
-        element: <CriticallyAcclaimedPage />,
-      },
-      {
-        path: "/new-this-year",
-        element: <NewThisYearPage />,
-      },
-      {
-        path: "/actors",
-        element: <FavoriteActorsPage />,
-      },
-      {
-        path: "/music-videos",
-        element: <MusicVideoPage />,
-      },
-      {
-        path: "/genres",
-        element: <GenreReviewPage />,
-      },
-      {
-        path: "/holidays",
-        element: <HolidayReviewPage />,
-      },
-      {
-        path: "/minutes-per-day",
-        element: <MinutesPlayedPerDayPage />,
-      },
-      {
-        path: "/show-of-the-month",
-        element: <ShowOfTheMonthPage />,
-      },
-      {
-        path: "/unfinished-shows",
-        element: <UnfinishedShowsPage />,
-      },
-      {
-        path: "/device-stats",
-        element: <DeviceStatsPage />,
-      },
-      {
-        path: "/punch-card",
-        element: <ActivityCalendarPage />,
-      },
-      {
-        path: "/summary",
-        element: <SummaryPage />,
-      },
-      {
-        path: "/TopTen",
-        element: <TopTenPage />,
+        element: <RequireSession />,
+        children: [
+          {
+            path: "/loading",
+            element: <LoadingPage />,
+          },
+          {
+            path: "/first-watched",
+            element: <FirstWatchedPage />,
+          },
+          {
+            path: "/movies",
+            element: <MoviesReviewPage />,
+          },
+          {
+            path: "/oldest-show",
+            element: <OldestShowPage />,
+          },
+          {
+            path: "/oldest-movie",
+            element: <OldestMoviePage />,
+          },
+          {
+            path: "/shows",
+            element: <ShowReviewPage />,
+          },
+          {
+            path: "/tv",
+            element: <LiveTvReviewPage />,
+          },
+          {
+            path: "/audio",
+            element: <AudioReviewPage />,
+          },
+          {
+            path: "/critically-acclaimed",
+            element: <CriticallyAcclaimedPage />,
+          },
+          {
+            path: "/new-this-year",
+            element: <NewThisYearPage />,
+          },
+          {
+            path: "/actors",
+            element: <FavoriteActorsPage />,
+          },
+          {
+            path: "/music-videos",
+            element: <MusicVideoPage />,
+          },
+          {
+            path: "/genres",
+            element: <GenreReviewPage />,
+          },
+          {
+            path: "/holidays",
+            element: <HolidayReviewPage />,
+          },
+          {
+            path: "/minutes-per-day",
+            element: <MinutesPlayedPerDayPage />,
+          },
+          {
+            path: "/show-of-the-month",
+            element: <ShowOfTheMonthPage />,
+          },
+          {
+            path: "/unfinished-shows",
+            element: <UnfinishedShowsPage />,
+          },
+          {
+            path: "/device-stats",
+            element: <DeviceStatsPage />,
+          },
+          {
+            path: "/punch-card",
+            element: <ActivityCalendarPage />,
+          },
+          {
+            path: "/summary",
+            element: <SummaryPage />,
+          },
+          {
+            path: "/TopTen",
+            element: <TopTenPage />,
+          },
+        ],
       },
     ],
   },

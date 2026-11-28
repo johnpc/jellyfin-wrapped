@@ -7,24 +7,15 @@ interface EmptyStateProps {
   title: string;
   message?: string;
   backgroundColor?: string;
-  nextPage?: string;
-  previousPage?: string;
 }
 
 export default function EmptyState({
   title,
   message = "No activity found for this category. Keep watching and check back later!",
   backgroundColor = "var(--gray-8)",
-  nextPage,
-  previousPage,
 }: EmptyStateProps) {
   return (
-    <PageContainer
-      backgroundColor={backgroundColor}
-      nextPage={nextPage}
-      previousPage={previousPage}
-      shareable={false}
-    >
+    <PageContainer backgroundColor={backgroundColor} shareable={false}>
       <Container size="4" p="4">
         <Grid gap="4" style={{ textAlign: "center", paddingTop: "20vh" }}>
           <motion.div

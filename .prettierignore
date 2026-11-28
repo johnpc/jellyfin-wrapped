@@ -6,4 +6,12 @@
 Dockerfile
 *.conf
 LICENSE
-.eslintcache
+.eslintcache.features-gen
+test-results
+playwright-report
+coverage
+dist
+server/dist
+server/node_modules
+package-lock.json
+server/package-lock.json

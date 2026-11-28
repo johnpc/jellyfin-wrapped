@@ -3,55 +3,42 @@ import { Container, Grid, Text, Card, Flex } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
-import { useErrorBoundary } from "react-error-boundary";
 import { useMovies } from "@/hooks/queries/useMovies";
 import { useShows } from "@/hooks/queries/useShows";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { ContentImage } from "../ContentImage";
 import { getTopRatedContent, TopContent } from "@/lib/rating-helpers";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/oldest-movie";
+import { usePageViews, retryAll } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
 export default function CriticallyAcclaimedPage() {
-  const { showBoundary } = useErrorBoundary();
-  const {
-    data: movies,
-    isLoading: moviesLoading,
-    error: moviesError,
-  } = useMovies();
-  const {
-    data: shows,
-    isLoading: showsLoading,
-    error: showsError,
-  } = useShows();
-
-  if (moviesError) showBoundary(moviesError);
-  if (showsError) showBoundary(showsError);
-
-  if (moviesLoading || showsLoading) {
-    return <LoadingSpinner />;
-  }
-
-  const topContent = getTopRatedContent(movies ?? [], shows ?? []);
-
-  if (!topContent.length) {
+  const movies = useMovies();
+  const shows = useShows();
+  const view = usePageViews(
+    [movies, shows],
+    ([m, s]) => getTopRatedContent(m, s).length === 0
+  );
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={retryAll([movies, shows])}
+        backgroundColor="var(--cyan-8)"
+      />
+    );
+  if (view.kind === "empty")
     return (
       <EmptyState
         title="No Critically Acclaimed Titles"
         backgroundColor="var(--cyan-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/tv"
       />
     );
-  }
+  const topContent = getTopRatedContent(...view.data);
 
   return (
-    <PageContainer
-      backgroundColor="var(--cyan-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/tv"
-    >
+    <PageContainer backgroundColor="var(--cyan-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

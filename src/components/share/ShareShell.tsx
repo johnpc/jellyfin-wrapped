@@ -1,7 +1,8 @@
 import { getWatermark } from "@/lib/watermark";
 import { formatTimeframeRange, getCurrentTimeframe } from "@/lib/timeframe";
-import { ReactNode, useEffect, useState } from "react";
-import { getImageUrlById, SimpleItemDto } from "@/lib/queries";
+import type { ReactNode } from "react";
+import type { SimpleItemDto } from "@/lib/queries";
+import { useItemImageUrl } from "@/hooks/useItemImageUrl";
 
 export const CARD_W = 360;
 export const CARD_H = 640;
@@ -114,13 +115,7 @@ export function Thumb({
   h: number;
   radius?: number;
 }) {
-  const [src, setSrc] = useState<string>();
-  useEffect(() => {
-    if (!item) return;
-    getImageUrlById(item.imageId ?? item.id ?? "")
-      .then(setSrc)
-      .catch(() => undefined);
-  }, [item]);
+  const src = useItemImageUrl(item?.imageId ?? item?.id);
   const box = {
     width: w,
     height: h,

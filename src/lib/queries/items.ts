@@ -3,7 +3,6 @@ import { getAuthenticatedJellyfinApi } from "../jellyfin-api";
 import {
   getCacheValue,
   setCacheValue,
-  getCachedHiddenIds,
   ITEM_CACHE_PREFIX,
   purgeOldItemCache,
 } from "../cache";
@@ -29,12 +28,11 @@ export const getItemDtosByIds = async (
   ids: string[]
 ): Promise<SimpleItemDto[]> => {
   purgeOldItemCache();
-  const hiddenIds = getCachedHiddenIds();
   const authenticatedApi = await getAuthenticatedJellyfinApi();
   const userId = await getCurrentUserId();
   const itemsApi = getUserLibraryApi(authenticatedApi);
 
-  const filteredIds = ids.filter((id: string) => !hiddenIds.includes(id));
+  const filteredIds = ids.filter((id: string) => !!id);
 
   // Check cache first
   const cachedItems: SimpleItemDto[] = [];

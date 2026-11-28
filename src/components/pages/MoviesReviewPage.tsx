@@ -1,54 +1,38 @@
 import EmptyState from "../EmptyState";
-import { useState } from "react";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import { useErrorBoundary } from "react-error-boundary";
 import { useMovies } from "@/hooks/queries/useMovies";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import PageContainer from "../PageContainer";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
+import { useHiddenItems } from "@/features/hidden/useHiddenItems";
+import { HiddenItemsNotice } from "@/features/hidden/HiddenItemsNotice";
 import { LoadingSpinner } from "../LoadingSpinner";
-import { getCachedHiddenIds, setCachedHiddenId } from "@/lib/cache";
-import { generateGuid } from "@/lib/utils";
-
-const NEXT_PAGE = "/shows";
 
 export default function MoviesReviewPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: movies, isLoading, error } = useMovies();
-  const [hiddenIds, setHiddenIds] = useState<string[]>(getCachedHiddenIds());
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  const visibleMovies =
-    movies?.filter(
-      (movie: { id?: string }) => !hiddenIds.includes(movie.id ?? "")
-    ) ?? [];
-
-  if (!visibleMovies.length) {
+  const query = useMovies();
+  const { visible, hide } = useHiddenItems();
+  const view = usePageView(query, (movies) => visible(movies).length === 0);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
     return (
-      <EmptyState
-        title="No Movies Watched"
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
         backgroundColor="var(--purple-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/first-watched"
       />
     );
-  }
+  if (view.kind === "empty")
+    return (
+      <EmptyState title="No Movies Watched" backgroundColor="var(--purple-8)" />
+    );
+  const visibleMovies = visible(view.data);
 
   return (
-    <PageContainer
-      backgroundColor="var(--purple-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/first-watched"
-    >
+    <PageContainer backgroundColor="var(--purple-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>
@@ -70,16 +54,14 @@ export default function MoviesReviewPage() {
             {visibleMovies.map(
               (movie: { id?: string; name?: string | null }) => (
                 <MovieCard
-                  key={generateGuid()}
+                  key={movie.id}
                   item={movie}
-                  onHide={() => {
-                    setCachedHiddenId(movie.id ?? "");
-                    setHiddenIds([...hiddenIds, movie.id ?? ""]);
-                  }}
+                  onHide={() => hide(movie.id ?? "")}
                 />
               )
             )}
           </Grid>
+          <HiddenItemsNotice items={view.data} />
         </Grid>
       </Container>
     </PageContainer>

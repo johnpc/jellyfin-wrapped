@@ -1,0 +1,46 @@
+import { expect, type Download } from "@playwright/test";
+import { Given, When, Then } from "./fixtures";
+
+const SHARE = "Share this page";
+const downloads = new WeakMap<object, Promise<Download>>();
+
+When("I tap the Share button", async ({ page }) => {
+  await page.getByRole("button", { name: SHARE }).click();
+});
+
+Then("the share preview shows a 9:16 image", async ({ page }) => {
+  const img = page.getByRole("dialog").getByRole("img", { name: /Preview/ });
+  await expect(img).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() =>
+      img.evaluate((el: HTMLImageElement) =>
+        el.complete && el.naturalWidth > 0
+          ? Math.round((el.naturalHeight / el.naturalWidth) * 100) / 100
+          : 0
+      )
+    )
+    .toBeCloseTo(16 / 9, 1);
+});
+
+When("I save the shared image", async ({ page }) => {
+  downloads.set(page, page.waitForEvent("download"));
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Save image" })
+    .click();
+});
+
+Then("a PNG named {string} is downloaded", async ({ page }, name: string) => {
+  const download = await downloads.get(page);
+  expect(download?.suggestedFilename()).toBe(name);
+});
+
+When("I close the share preview", async ({ page }) => {
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+Given("there is no Share button", async ({ page }) => {
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: SHARE })).toHaveCount(0);
+});

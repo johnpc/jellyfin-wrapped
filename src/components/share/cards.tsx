@@ -23,7 +23,7 @@ import { useCalendar } from "@/hooks/queries/useCalendar";
 import { getTopRatedContent } from "@/lib/rating-helpers";
 import { getHolidayDates } from "@/lib/holiday-helpers";
 import { dayLabelFormat, daysInTimeframe } from "@/lib/days";
-import { getCachedHiddenIds } from "@/lib/cache";
+import { useHiddenItems } from "@/features/hidden/useHiddenItems";
 import { formatDuration } from "@/lib/utils";
 import type { SimpleItemDto } from "@/lib/queries";
 import { BarRow, CardProps, Ellipsis, ShareShell, Thumb } from "./ShareShell";
@@ -304,11 +304,8 @@ export function HolidayCard({ bg }: CardProps) {
     const holidays = getHolidayDates(new Date());
     return { ...holidays, christmasEve: subDays(holidays.christmas, 1) };
   }, []);
-  const hidden = getCachedHiddenIds();
-  const keep = (items?: { id?: string }[]) =>
-    (items ?? []).filter(
-      (i) => !hidden.includes(i.id ?? "")
-    ) as SimpleItemDto[];
+  const { visible } = useHiddenItems();
+  const keep = (items?: { id?: string }[]) => visible(items) as SimpleItemDto[];
   const sections = [
     { label: "Christmas", items: keep(useWatchedOnDate(dates.christmas).data) },
     {

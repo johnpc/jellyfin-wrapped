@@ -4,9 +4,6 @@ export * from "./types";
 // Utils
 export * from "./utils";
 
-// Plugin
-export * from "./plugin";
-
 // Images
 export * from "./images";
 

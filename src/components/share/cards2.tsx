@@ -3,7 +3,7 @@ import { useShows } from "@/hooks/queries/useShows";
 import { useFavoriteActors } from "@/hooks/queries/useFavoriteActors";
 import { useUnfinishedShows } from "@/hooks/queries/useUnfinishedShows";
 import { getTopGenre } from "@/lib/genre-helpers";
-import { getCachedHiddenIds } from "@/lib/cache";
+import { useHiddenItems } from "@/features/hidden/useHiddenItems";
 import type { SimpleItemDto } from "@/lib/queries";
 import {
   CardProps,
@@ -16,12 +16,9 @@ import {
 
 const plural = (n: number, one: string, many: string) =>
   `${n.toLocaleString()} ${n === 1 ? one : many}`;
-const visible = (items: SimpleItemDto[]) => {
-  const hidden = getCachedHiddenIds();
-  return items.filter((i) => !hidden.includes(i.id ?? ""));
-};
 
 export function MoviesCard({ bg }: CardProps) {
+  const { visible } = useHiddenItems();
   const { data } = useMovies();
   const movies = visible(data ?? []);
   if (!movies.length) return null;
@@ -38,6 +35,7 @@ export function MoviesCard({ bg }: CardProps) {
 }
 
 export function ShowsCard({ bg }: CardProps) {
+  const { visible } = useHiddenItems();
   const { data } = useShows();
   const shows = visible(
     ((data ?? []) as { item: SimpleItemDto }[]).map((s) => s.item)
@@ -129,6 +127,7 @@ export function ActorsCard({ bg }: CardProps) {
 }
 
 export function GenreCard({ bg }: CardProps) {
+  const { visible } = useHiddenItems();
   const { data: movies } = useMovies();
   const { data: shows } = useShows();
   const top = getTopGenre(

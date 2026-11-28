@@ -1,9 +1,12 @@
 import { addDays, format, isSameDay } from "date-fns";
 import { getCurrentTimeframe } from "../timeframe";
 import {
+  getActiveCredentials,
   getAdminJellyfinApi,
   getAuthenticatedJellyfinApi,
   getEnvVar,
+  rememberActiveUserId,
+  reportSessionExpired,
 } from "../jellyfin-api";
 
 // Jellyfin reports a missing year as 0 (or null); treat both as "unknown".
@@ -34,20 +37,13 @@ export const formatEndDateForSql = (date: Date): string => {
 };
 
 export const getCurrentUserId = async (): Promise<string> => {
+  const known = getActiveCredentials()?.userId;
+  if (known) return known;
   const { getUserApi } = await import("@jellyfin/sdk/lib/utils/api");
-  const { getCacheValue, setCacheValue, JELLYFIN_CURRENT_USER_CACHE_KEY } =
-    await import("../cache");
-
-  const cachedUserId = getCacheValue(JELLYFIN_CURRENT_USER_CACHE_KEY);
-  if (cachedUserId) {
-    return cachedUserId;
-  }
-
   const authenticatedApi = await getAuthenticatedJellyfinApi();
-  const userApi = getUserApi(authenticatedApi);
-  const user = await userApi.getCurrentUser();
+  const user = await getUserApi(authenticatedApi).getCurrentUser();
   const userId = user.data.Id ?? "";
-  setCacheValue(JELLYFIN_CURRENT_USER_CACHE_KEY, userId);
+  rememberActiveUserId(userId);
   return userId;
 };
 
@@ -85,6 +81,9 @@ const fetchThroughServer = async (queryString: string): Promise<Response> => {
     },
     body: JSON.stringify({ query: queryString }),
   });
+  if (res.status === 401) {
+    throw reportSessionExpired();
+  }
   if (!res.ok) {
     const detail = await res.text();
     throw new Error(

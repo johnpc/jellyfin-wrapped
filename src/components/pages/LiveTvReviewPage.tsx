@@ -1,14 +1,13 @@
 import EmptyState from "../EmptyState";
 import { Container, Grid, Card, Text, Flex } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import { useErrorBoundary } from "react-error-boundary";
 import { useLiveTvChannels } from "@/hooks/queries/useLiveTvChannels";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { formatDuration } from "@/lib/utils";
 import { Title } from "../ui/styled";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/critically-acclaimed";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
 function ChannelCard({
   channelName,
@@ -38,39 +37,28 @@ function ChannelCard({
 }
 
 export default function LiveTvReviewPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: channels, isLoading, error } = useLiveTvChannels();
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  const sortedChannels = [...(channels ?? [])].sort(
+  const query = useLiveTvChannels();
+  const view = usePageView(query);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
+        backgroundColor="var(--blue-8)"
+      />
+    );
+  if (view.kind === "empty")
+    return (
+      <EmptyState title="No Live TV Activity" backgroundColor="var(--blue-8)" />
+    );
+  const sortedChannels = [...view.data].sort(
     (a: { duration: number }, b: { duration: number }) =>
       b.duration - a.duration
   );
 
-  if (!sortedChannels.length) {
-    return (
-      <EmptyState
-        title="No Live TV Activity"
-        backgroundColor="var(--blue-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/genres"
-      />
-    );
-  }
-
   return (
-    <PageContainer
-      backgroundColor="var(--blue-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/genres"
-    >
+    <PageContainer backgroundColor="var(--blue-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

@@ -1,72 +1,42 @@
 import EmptyState from "../EmptyState";
-import { useState } from "react";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import { useErrorBoundary } from "react-error-boundary";
 import { useMovies } from "@/hooks/queries/useMovies";
 import { useShows } from "@/hooks/queries/useShows";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
-import { generateGuid } from "@/lib/utils";
-import { getCachedHiddenIds, setCachedHiddenId } from "@/lib/cache";
 import { getTopGenre } from "@/lib/genre-helpers";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/tv";
+import { usePageViews, retryAll } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
+import { useHiddenItems } from "@/features/hidden/useHiddenItems";
+import type { SimpleItemDto } from "@/lib/queries";
 
 export default function GenreReviewPage() {
-  const { showBoundary } = useErrorBoundary();
-  const {
-    data: movies,
-    isLoading: moviesLoading,
-    error: moviesError,
-  } = useMovies();
-  const {
-    data: shows,
-    isLoading: showsLoading,
-    error: showsError,
-  } = useShows();
-  const [hiddenIds, setHiddenIds] = useState<string[]>(getCachedHiddenIds());
-
-  if (moviesError) showBoundary(moviesError);
-  if (showsError) showBoundary(showsError);
-
-  if (moviesLoading || showsLoading) {
-    return <LoadingSpinner />;
-  }
-
-  const visibleMovies =
-    movies?.filter(
-      (movie: { id?: string }) => !hiddenIds.includes(movie.id ?? "")
-    ) ?? [];
-
-  const visibleShows =
-    shows
-      ?.map((show: { item: { id?: string } }) => show.item)
-      .filter((show: { id?: string }) => !hiddenIds.includes(show.id ?? "")) ??
-    [];
-
-  const topGenreData = getTopGenre(visibleMovies, visibleShows);
-
-  if (!topGenreData) {
+  const movies = useMovies();
+  const shows = useShows();
+  const { visible, hide } = useHiddenItems();
+  const topGenreOf = ([m, s]: [SimpleItemDto[], { item: SimpleItemDto }[]]) =>
+    getTopGenre(visible(m), visible(s.map((show) => show.item)));
+  const view = usePageViews([movies, shows], (data) => !topGenreOf(data));
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
     return (
-      <EmptyState
-        title="No Genre Data"
+      <ErrorState
+        error={view.error}
+        onRetry={retryAll([movies, shows])}
         backgroundColor="var(--pink-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/actors"
       />
     );
-  }
+  if (view.kind === "empty")
+    return <EmptyState title="No Genre Data" backgroundColor="var(--pink-8)" />;
+  const topGenreData = topGenreOf(view.data);
+  if (!topGenreData) return null;
 
   return (
-    <PageContainer
-      backgroundColor="var(--pink-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/actors"
-    >
+    <PageContainer backgroundColor="var(--pink-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>
@@ -96,12 +66,9 @@ export default function GenreReviewPage() {
           <Grid columns={{ initial: "2", sm: "3", md: "4", lg: "5" }} gap="4">
             {topGenreData.items.slice(0, 20).map((item: { id?: string }) => (
               <MovieCard
-                key={generateGuid()}
+                key={item.id}
                 item={item}
-                onHide={() => {
-                  setCachedHiddenId(item.id ?? "");
-                  setHiddenIds([...hiddenIds, item.id ?? ""]);
-                }}
+                onHide={() => hide(item.id ?? "")}
               />
             ))}
           </Grid>

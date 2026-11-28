@@ -1,0 +1,102 @@
+import { expect } from "@playwright/test";
+import { When, Then } from "./fixtures";
+
+const STORY_NAMES = [
+  "Top 10",
+  "First Watched",
+  "Movies",
+  "TV Shows",
+  "Music",
+  "Music Videos",
+  "Favorite Actors",
+  "Genres",
+  "Live TV",
+  "Critically Acclaimed",
+  "Oldest Movie",
+  "Oldest Show",
+  "New This Year",
+  "Holiday Watching",
+  "Minutes Per Day",
+  "Show of the Month",
+  "Unfinished Shows",
+  "Device Stats",
+  "Activity Calendar",
+  "Summary",
+];
+
+When("I open the side navigation", async ({ page }) => {
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute(
+    "aria-expanded",
+    "true"
+  );
+});
+
+Then("the side navigation lists the story pages in order", async ({ page }) => {
+  await expect(page.getByTestId("side-nav").locator("li")).toHaveText(
+    STORY_NAMES
+  );
+});
+
+Then(
+  "the side navigation marks {string} as current",
+  async ({ page }, name: string) => {
+    const item = page.getByTestId("side-nav").getByText(name, { exact: true });
+    await expect(item).toHaveAttribute("aria-current", "page");
+  }
+);
+
+When(
+  "I choose {string} in the side navigation",
+  async ({ page }, name: string) => {
+    await page.getByTestId("side-nav").getByText(name, { exact: true }).click();
+  }
+);
+
+Then("the side navigation is closed", async ({ page }) => {
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false"
+  );
+});
+
+Then("there is no menu button", async ({ page }) => {
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
+});
+
+When("I choose the {string} timeframe", async ({ page }, name: string) => {
+  const selector = page.getByTestId("side-nav").getByTestId("timeframe");
+  await selector.getByRole("button").click();
+  await selector.getByRole("option", { name }).click();
+});
+
+Then(
+  "the timeframe selector shows {string}",
+  async ({ page }, name: string) => {
+    await expect(
+      page
+        .getByTestId("side-nav")
+        .getByTestId("timeframe")
+        .locator("span")
+        .first()
+    ).toHaveText(name);
+  }
+);
+
+Then(
+  "the timeframe selector in the side navigation shows {string}",
+  async ({ page }, name: string) => {
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(
+      page
+        .getByTestId("side-nav")
+        .getByTestId("timeframe")
+        .locator("span")
+        .first()
+    ).toHaveText(name);
+  }
+);
+
+When("I hide the first movie", async ({ page }) => {
+  await page.locator("svg.lucide-trash-2").first().click();
+});

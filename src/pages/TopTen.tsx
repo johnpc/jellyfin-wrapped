@@ -6,6 +6,9 @@ import { formatWatchTime } from "@/lib/time-helpers";
 import { TopMovieDto } from "@/lib/queries/top-movies";
 import { SimpleItemDto } from "@/lib/queries";
 import PageContainer from "@/components/PageContainer";
+import EmptyState from "@/components/EmptyState";
+import ErrorState from "@/components/ErrorState";
+import { usePageView } from "@/hooks/usePageView";
 import { TopTenShareCard } from "@/components/share/TopTenShareCard";
 import { formatTimeframeLabel, getCurrentTimeframe } from "@/lib/timeframe";
 import { Container, Grid } from "@radix-ui/themes";
@@ -14,17 +17,33 @@ import { Title } from "@/components/ui/styled";
 
 export const TopTen = () => {
   const year = new Date().getFullYear();
-  const { data, isLoading, error } = useTopTen();
-
-  if (isLoading) return <LoadingSpinner />;
-  if (error) return <div>Error loading top ten</div>;
-  if (!data) return null;
+  const query = useTopTen();
+  const view = usePageView(
+    query,
+    (top) => top.movies.length === 0 && top.shows.length === 0
+  );
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
+        backgroundColor="var(--purple-8)"
+      />
+    );
+  if (view.kind === "empty")
+    return (
+      <EmptyState
+        title="Nothing Watched Yet"
+        message="No movies or shows were played in this timeframe."
+        backgroundColor="var(--purple-8)"
+      />
+    );
+  const data = view.data;
 
   return (
     <PageContainer
       backgroundColor="var(--purple-8)"
-      nextPage="/first-watched"
-      previousPage="/loading"
       shareCard={
         <TopTenShareCard
           movies={data.movies}

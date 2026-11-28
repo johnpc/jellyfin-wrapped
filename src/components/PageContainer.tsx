@@ -4,14 +4,14 @@ import { ShareButton } from "@/components/ShareButton";
 import { renderElement, renderPage } from "@/lib/share";
 import { SHARE_CARDS } from "@/components/share/registry";
 import { Box, Button, Flex } from "@radix-ui/themes";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { styled } from "@stitches/react";
+import { storyPosition } from "@/state/story";
+import { useStoryKeyboard } from "@/hooks/useStoryKeyboard";
 
 interface PageContainerProps {
   children: ReactNode;
   backgroundColor?: string;
-  nextPage?: string;
-  previousPage?: string;
   // Element to capture when sharing. Defaults to the page content.
   shareRef?: RefObject<HTMLElement | null>;
   // A compact card to share instead of the page. Rendered off screen at 360x640.
@@ -20,17 +20,23 @@ interface PageContainerProps {
   shareable?: boolean;
 }
 
+/**
+ * Page chrome. Previous/Next come from the page's place in the story, so every
+ * page, the side nav and the arrow keys agree on the order.
+ */
 const PageContainer = ({
   children,
   backgroundColor = "var(--purple-8)",
-  nextPage,
-  previousPage,
   shareRef,
   shareCard,
   shareable = true,
 }: PageContainerProps) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const position = storyPosition(pathname);
+  const previous = position.kind === "inside" ? position.previous : undefined;
+  const next = position.kind === "inside" ? position.next : undefined;
+  useStoryKeyboard(previous, next);
   const pageRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -41,7 +47,7 @@ const PageContainer = ({
   const card =
     shareCard ??
     (building && Registered ? <Registered bg={backgroundColor} /> : null);
-  const capture = async () => {
+  const capture = async (): Promise<Blob> => {
     if (shareRef?.current)
       return renderElement(shareRef.current, { flat: true });
     const lazy = !shareCard && !!Registered;
@@ -92,33 +98,27 @@ const PageContainer = ({
         </div>
       )}
 
-      {(nextPage || previousPage) && (
-        <NavButtonContainer>
+      {position.kind === "inside" && (
+        <NavButtonContainer data-testid="story-nav">
           <Flex gap="2" style={{ width: "100%" }}>
-            {previousPage && (
+            {previous && (
               <Button
                 size={"4"}
                 color="gray"
                 style={{ flex: 1 }}
-                onClick={() => {
-                  void navigate(previousPage);
-                }}
+                onClick={() => void navigate(previous)}
               >
                 Previous
               </Button>
             )}
             {shareable && <ShareButton capture={capture} />}
-            {nextPage && (
-              <Button
-                size={"4"}
-                style={{ flex: 1 }}
-                onClick={() => {
-                  void navigate(nextPage);
-                }}
-              >
-                Next
-              </Button>
-            )}
+            <Button
+              size={"4"}
+              style={{ flex: 1 }}
+              onClick={() => void navigate(position.next)}
+            >
+              {position.isLast ? "Start Over" : "Next"}
+            </Button>
           </Flex>
         </NavButtonContainer>
       )}

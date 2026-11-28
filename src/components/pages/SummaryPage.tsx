@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Container, VisuallyHidden } from "@radix-ui/themes";
 import PageContainer from "@/components/PageContainer";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
+import ErrorState from "@/components/ErrorState";
+import { retryAll, usePageViews } from "@/hooks/usePageView";
 import { useTopTen } from "@/hooks/queries/useTopTen";
 import { useMinutesPlayedPerDay } from "@/hooks/queries/useMinutesPlayedPerDay";
 import { useMovies } from "@/hooks/queries/useMovies";
@@ -10,17 +12,12 @@ import { useAudio } from "@/hooks/queries/useAudio";
 import { formatTimeframeRange, getCurrentTimeframe } from "@/lib/timeframe";
 import { CARD_GRADIENT } from "@/lib/share";
 import { getWatermark } from "@/lib/watermark";
-import { getImageUrlById, SimpleItemDto } from "@/lib/queries";
+import type { SimpleItemDto } from "@/lib/queries";
+import { useItemImageUrl } from "@/hooks/useItemImageUrl";
 
 // Plain <img>, not Radix Avatar or the lazy-loaded poster, so the card is complete when captured.
 function Poster({ item, label }: { item?: SimpleItemDto; label: string }) {
-  const [src, setSrc] = useState<string>();
-  useEffect(() => {
-    if (!item) return;
-    getImageUrlById(item.imageId ?? item.id ?? "")
-      .then(setSrc)
-      .catch(console.error);
-  }, [item]);
+  const src = useItemImageUrl(item?.imageId ?? item?.id);
   if (!item) return <div style={{ flex: 1 }} />;
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
@@ -90,7 +87,16 @@ export default function SummaryPage() {
   const shows = useShows();
   const audio = useAudio();
 
-  if (top.isLoading || minutes.isLoading) return <LoadingSpinner />;
+  const view = usePageViews([top, minutes]);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={retryAll([top, minutes])}
+        backgroundColor="var(--indigo-8)"
+      />
+    );
 
   const totalMinutes = ((minutes.data ?? []) as { minutes: number }[]).reduce(
     (sum, d) => sum + d.minutes,
@@ -102,12 +108,7 @@ export default function SummaryPage() {
   const watermark = getWatermark();
 
   return (
-    <PageContainer
-      backgroundColor="var(--indigo-8)"
-      previousPage="/punch-card"
-      nextPage="/"
-      shareRef={cardRef}
-    >
+    <PageContainer backgroundColor="var(--indigo-8)" shareRef={cardRef}>
       <Container size="1" p="4">
         <VisuallyHidden asChild>
           <h1>Your summary: {timeframe.name}</h1>

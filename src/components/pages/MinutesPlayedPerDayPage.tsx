@@ -1,7 +1,6 @@
 import EmptyState from "../EmptyState";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import { useErrorBoundary } from "react-error-boundary";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import { useMinutesPlayedPerDay } from "@/hooks/queries/useMinutesPlayedPerDay";
@@ -11,8 +10,9 @@ import { LoadingSpinner } from "../LoadingSpinner";
 import { LineChart } from "../charts/LineChart";
 import { BarChart } from "../charts/BarChart";
 import PageContainer from "../PageContainer";
+import { usePageViews, retryAll } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
-const NEXT_PAGE = "/show-of-the-month";
 const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const CHART_COLORS = {
@@ -22,39 +22,30 @@ const CHART_COLORS = {
 };
 
 export default function MinutesPlayedPerDayPage() {
-  const { showBoundary } = useErrorBoundary();
   const [containerRef, containerWidth] = useContainerWidth();
-
-  const {
-    data: playbackData,
-    isLoading: l1,
-    error: e1,
-  } = useMinutesPlayedPerDay();
-  const {
-    data: viewingPatterns,
-    isLoading: l2,
-    error: e2,
-  } = useViewingPatterns();
-
-  const firstError = e1 || e2;
-  if (firstError) {
-    showBoundary(firstError);
-  }
-
-  if (l1 || l2) {
-    return <LoadingSpinner />;
-  }
-
-  if (!playbackData || !viewingPatterns) {
+  const playback = useMinutesPlayedPerDay();
+  const patterns = useViewingPatterns();
+  const view = usePageViews(
+    [playback, patterns],
+    ([days]) => days.length === 0
+  );
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={retryAll([playback, patterns])}
+        backgroundColor="var(--amber-8)"
+      />
+    );
+  if (view.kind === "empty")
     return (
       <EmptyState
         title="No Daily Viewing Data"
         backgroundColor="var(--amber-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/holidays"
       />
     );
-  }
+  const [playbackData, viewingPatterns] = view.data;
 
   const chartWidth = Math.min(containerWidth - 40, 800);
   const chartHeight = 300;
@@ -90,11 +81,7 @@ export default function MinutesPlayedPerDayPage() {
   const totalHours = Math.floor(totalMinutes / 60);
 
   return (
-    <PageContainer
-      backgroundColor="var(--amber-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/holidays"
-    >
+    <PageContainer backgroundColor="var(--amber-8)">
       <Container size="4" p="4" ref={containerRef}>
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>
