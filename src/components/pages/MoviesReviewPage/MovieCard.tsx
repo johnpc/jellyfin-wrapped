@@ -63,9 +63,11 @@ export function MovieCard({
             />
           )}
         </h3>
-        <p className="text-sm text-muted-foreground">
-          {item.productionYear && `Released: ${item.productionYear}`}
-        </p>
+        {item.productionYear && item.productionYear > 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Released: {item.productionYear}
+          </p>
+        ) : null}
         {item.communityRating && (
           <p className="text-sm text-muted-foreground">
             Rating: ⭐ {item.communityRating.toFixed(1)}

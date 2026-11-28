@@ -6,6 +6,10 @@ import {
   getEnvVar,
 } from "../jellyfin-api";
 
+// Jellyfin reports a missing year as 0 (or null); treat both as "unknown".
+export const toReleaseYear = (year?: number | null): number | undefined =>
+  year && year > 0 ? year : undefined;
+
 export const getStartDate = (): Date => {
   return getCurrentTimeframe().startDate;
 };
