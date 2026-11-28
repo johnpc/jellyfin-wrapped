@@ -21,6 +21,7 @@ const STORY_NAMES = [
   "Unfinished Shows",
   "Device Stats",
   "Activity Calendar",
+  "Summary",
 ];
 
 When("I open the side navigation", async ({ page }) => {

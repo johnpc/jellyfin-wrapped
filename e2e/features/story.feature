@@ -32,6 +32,7 @@ Feature: The wrapped story
       | /unfinished-shows     | Shows You Started But Haven't Finished  |
       | /device-stats         | Your Viewing Devices                    |
       | /punch-card           | Your Viewing Activity                   |
+      | /summary              | Your summary                            |
 
   Scenario: Next and Previous walk the whole story in order
     When I open the "/TopTen" page

@@ -1,0 +1,42 @@
+import type { ComponentType } from "react";
+import type { CardProps } from "./types";
+import { ActorsCard } from "./cards/ActorsCard";
+import { AudioCard } from "./cards/AudioCard";
+import { CalendarCard } from "./cards/CalendarCard";
+import { CriticalCard } from "./cards/CriticalCard";
+import { DeviceCard } from "./cards/DeviceCard";
+import { FirstWatchedCard } from "./cards/FirstWatchedCard";
+import { GenreCard } from "./cards/GenreCard";
+import { HolidayCard } from "./cards/HolidayCard";
+import { LiveTvCard } from "./cards/LiveTvCard";
+import { MinutesCard } from "./cards/MinutesCard";
+import { MoviesCard } from "./cards/MoviesCard";
+import { MusicVideosCard } from "./cards/MusicVideosCard";
+import { NewThisYearCard } from "./cards/NewThisYearCard";
+import { OldestMovieCard } from "./cards/OldestMovieCard";
+import { OldestShowCard } from "./cards/OldestShowCard";
+import { ShowOfMonthCard } from "./cards/ShowOfMonthCard";
+import { ShowsCard } from "./cards/ShowsCard";
+import { UnfinishedCard } from "./cards/UnfinishedCard";
+
+// Pages that share a purpose-built 9:16 card. The others fall back to a poster wall or a crop.
+export const SHARE_CARDS: Record<string, ComponentType<CardProps>> = {
+  "/first-watched": FirstWatchedCard,
+  "/audio": AudioCard,
+  "/music-videos": MusicVideosCard,
+  "/tv": LiveTvCard,
+  "/critically-acclaimed": CriticalCard,
+  "/oldest-movie": OldestMovieCard,
+  "/oldest-show": OldestShowCard,
+  "/new-this-year": NewThisYearCard,
+  "/holidays": HolidayCard,
+  "/minutes-per-day": MinutesCard,
+  "/show-of-the-month": ShowOfMonthCard,
+  "/device-stats": DeviceCard,
+  "/punch-card": CalendarCard,
+  "/movies": MoviesCard,
+  "/shows": ShowsCard,
+  "/actors": ActorsCard,
+  "/genres": GenreCard,
+  "/unfinished-shows": UnfinishedCard,
+};

@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { Given, When, Then } from "./fixtures";
 
-const STORY_LENGTH = 19;
+const STORY_LENGTH = 20;
 
 // Used as both Given and When in the features; one definition serves both.
 Given("I open the {string} page", async ({ page }, path: string) => {
@@ -136,7 +136,7 @@ When(
 );
 
 Then("I am on the last page of the story", async ({ page }) => {
-  await expect(page).toHaveURL(/\/punch-card$/);
+  await expect(page).toHaveURL(/\/summary$/);
 });
 
 Then(

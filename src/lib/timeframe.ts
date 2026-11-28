@@ -6,6 +6,7 @@ import {
   timeframeOptions,
   type TimeframeOption,
 } from "@/state/timeframe";
+import { format, isSameMonth, isSameYear } from "date-fns";
 
 export type { TimeframeOption } from "@/state/timeframe";
 
@@ -41,3 +42,20 @@ export const setCurrentTimeframe = (timeframe: TimeframeOption): void => {
 export const formatTimeframeDescription = (
   timeframe: TimeframeOption
 ): string => timeframe.description;
+
+// Spaces inside a date or name never break across lines, so a long label wraps only at " · " or " – ".
+const nb = (text: string): string => text.replace(/ /g, "\u00A0");
+
+// The exact dates a timeframe covers, e.g. "Sep 1 – 30, 2026" or "Oct 17, 2025 – Oct 17, 2026".
+export const formatTimeframeRange = (tf: TimeframeOption): string => {
+  const { startDate: a, endDate: b } = tf;
+  if (isSameMonth(a, b))
+    return `${nb(format(a, "MMM d"))} – ${nb(format(b, "d, yyyy"))}`;
+  if (isSameYear(a, b))
+    return `${nb(format(a, "MMM d"))} – ${nb(format(b, "MMM d, yyyy"))}`;
+  return `${nb(format(a, "MMM d, yyyy"))} – ${nb(format(b, "MMM d, yyyy"))}`;
+};
+
+// Name and dates together, e.g. "Last Month · Sep 1 – 30, 2026".
+export const formatTimeframeLabel = (tf: TimeframeOption): string =>
+  `${nb(tf.name)} · ${formatTimeframeRange(tf)}`;

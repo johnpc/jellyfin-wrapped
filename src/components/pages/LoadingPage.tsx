@@ -25,7 +25,7 @@ export function LoadingPage() {
   const message = progress.phase === "loading" ? progress.message : "All done!";
 
   return (
-    <PageContainer backgroundColor="var(--purple-8)">
+    <PageContainer backgroundColor="var(--purple-8)" shareable={false}>
       <Container
         size="4"
         style={{ minHeight: "100vh", paddingTop: "20vh", textAlign: "center" }}

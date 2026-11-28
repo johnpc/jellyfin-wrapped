@@ -15,7 +15,7 @@ export default function EmptyState({
   backgroundColor = "var(--gray-8)",
 }: EmptyStateProps) {
   return (
-    <PageContainer backgroundColor={backgroundColor}>
+    <PageContainer backgroundColor={backgroundColor} shareable={false}>
       <Container size="4" p="4">
         <Grid gap="4" style={{ textAlign: "center", paddingTop: "20vh" }}>
           <motion.div

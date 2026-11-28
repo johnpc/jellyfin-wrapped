@@ -9,6 +9,8 @@ import PageContainer from "@/components/PageContainer";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import { usePageView } from "@/hooks/usePageView";
+import { TopTenShareCard } from "@/components/share/cards/TopTenShareCard";
+import { formatTimeframeLabel, getCurrentTimeframe } from "@/lib/timeframe";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 import { Title } from "@/components/ui/styled";
@@ -40,7 +42,16 @@ export const TopTen = () => {
   const data = view.data;
 
   return (
-    <PageContainer backgroundColor="var(--purple-8)">
+    <PageContainer
+      backgroundColor="var(--purple-8)"
+      shareCard={
+        <TopTenShareCard
+          movies={data.movies}
+          shows={data.shows}
+          subtitle={formatTimeframeLabel(getCurrentTimeframe())}
+        />
+      }
+    >
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

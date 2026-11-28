@@ -16,6 +16,8 @@ export type SimpleItemDto = {
   durationSeconds?: number;
   // Item whose Primary image to show. Tracks often have none of their own.
   imageId?: string | null;
+  // First credited artist of a track, for the share cards.
+  artist?: string | null;
 };
 
 export interface PunchCardData {

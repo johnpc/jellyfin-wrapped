@@ -25,6 +25,7 @@ export const STORY: readonly StoryPage[] = [
   { path: "/unfinished-shows", name: "Unfinished Shows" },
   { path: "/device-stats", name: "Device Stats" },
   { path: "/punch-card", name: "Activity Calendar" },
+  { path: "/summary", name: "Summary" },
 ];
 
 /** Where the story starts after loading, and where "Start over" goes after the last page. */

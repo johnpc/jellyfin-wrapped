@@ -44,3 +44,25 @@ export const getCacheValue = (key: string): string | null => {
 
   return null;
 };
+
+// Prefix of cached items. Change it when the cached shape changes, and list the one it
+// replaces below so that its entries are removed.
+export const ITEM_CACHE_PREFIX = "item3_";
+const OLD_ITEM_CACHE_PREFIXES = ["item_", "item2_"];
+let purgedOldItems = false;
+
+// Entries under an old prefix are never read again, so free their space. Once per page load.
+export const purgeOldItemCache = (): void => {
+  if (purgedOldItems) return;
+  purgedOldItems = true;
+  try {
+    // Backwards, because removing a key shifts the ones after it.
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && OLD_ITEM_CACHE_PREFIXES.some((p) => key.startsWith(p)))
+        localStorage.removeItem(key);
+    }
+  } catch (error) {
+    console.warn("Error clearing old item cache:", error);
+  }
+};

@@ -40,7 +40,8 @@ jobs:
       matrix:
         # One entry per e2e/features/<name>.feature. Every scenario runs against the
         # hermetic fake Jellyfin in e2e/fixtures/fake-jellyfin; no real server is involved.
-        feature: [sign-in, story, navigation, timeframe, hidden, music, empty]
+        feature:
+          [sign-in, story, navigation, timeframe, hidden, music, empty, share]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
