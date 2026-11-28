@@ -5,6 +5,20 @@ import { getCurrentUserId } from "./utils";
 import { SimpleItemDto } from "./types";
 import { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 
+// Tracks rarely have art of their own. Use the track, else its album, else the artist,
+// going by the image tags Jellyfin reports so we never request an image that is not there.
+const pickImageId = (item: BaseItemDto): string | undefined => {
+  if (item.Type !== "Audio") return item.Id;
+  if (item.ImageTags?.Primary) return item.Id;
+  if (item.AlbumId && item.AlbumPrimaryImageTag) return item.AlbumId;
+  return (
+    item.AlbumArtists?.[0]?.Id ??
+    item.ArtistItems?.[0]?.Id ??
+    item.AlbumId ??
+    item.Id
+  );
+};
+
 export const getItemDtosByIds = async (
   ids: string[]
 ): Promise<SimpleItemDto[]> => {
@@ -20,7 +34,7 @@ export const getItemDtosByIds = async (
   const uncachedIds: string[] = [];
 
   filteredIds.forEach((itemId) => {
-    const cachedItem = getCacheValue(`item_${itemId}`);
+    const cachedItem = getCacheValue(`item2_${itemId}`);
     if (cachedItem) {
       cachedItems.push(JSON.parse(cachedItem) as SimpleItemDto);
     } else {
@@ -66,8 +80,7 @@ export const getItemDtosByIds = async (
 
       for (const response of responses) {
         const batchItems: SimpleItemDto[] = (
-          ((response as { data: { Items?: BaseItemDto[] } }).data.Items ??
-            []) as BaseItemDto[]
+          (response as { data: { Items?: BaseItemDto[] } }).data.Items ?? []
         ).map((item: BaseItemDto) => {
           const ticks = item.RunTimeTicks ?? 0;
           const durationSeconds = Math.floor(ticks / 10000000);
@@ -83,13 +96,14 @@ export const getItemDtosByIds = async (
             genres: item.Genres,
             genreItems: item.GenreItems,
             durationSeconds,
+            imageId: pickImageId(item),
           };
 
-          setCacheValue(`item_${item.Id}`, JSON.stringify(simpleItem));
+          setCacheValue(`item2_${item.Id}`, JSON.stringify(simpleItem));
           return simpleItem;
         });
 
-        fetchedItems.push(...(batchItems as SimpleItemDto[]));
+        fetchedItems.push(...batchItems);
       }
     }
 
@@ -115,8 +129,9 @@ export const getItemDtosByIds = async (
           genres: item.data.Genres,
           genreItems: item.data.GenreItems,
           durationSeconds,
+          imageId: pickImageId(item.data),
         };
-        setCacheValue(`item_${itemId}`, JSON.stringify(simpleItem));
+        setCacheValue(`item2_${itemId}`, JSON.stringify(simpleItem));
         return simpleItem;
       } catch {
         console.debug(`Item ${itemId} not found, skipping`);
