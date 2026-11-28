@@ -10,7 +10,7 @@ import { LoadingSpinner } from "../LoadingSpinner";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import PageContainer from "../PageContainer";
 
-const NEXT_PAGE = "/";
+const NEXT_PAGE = "/summary";
 
 export default function ActivityCalendarPage() {
   const { showBoundary } = useErrorBoundary();

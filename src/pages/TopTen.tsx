@@ -6,6 +6,8 @@ import { formatWatchTime } from "@/lib/time-helpers";
 import { TopMovieDto } from "@/lib/queries/top-movies";
 import { SimpleItemDto } from "@/lib/queries";
 import PageContainer from "@/components/PageContainer";
+import { TopTenShareCard } from "@/components/share/TopTenShareCard";
+import { formatTimeframeLabel, getCurrentTimeframe } from "@/lib/timeframe";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 import { Title } from "@/components/ui/styled";
@@ -23,6 +25,13 @@ export const TopTen = () => {
       backgroundColor="var(--purple-8)"
       nextPage="/first-watched"
       previousPage="/loading"
+      shareCard={
+        <TopTenShareCard
+          movies={data.movies}
+          shows={data.shows}
+          subtitle={formatTimeframeLabel(getCurrentTimeframe())}
+        />
+      }
     >
       <Container size="4" p="4">
         <Grid gap="6">

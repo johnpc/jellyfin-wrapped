@@ -56,6 +56,10 @@ VITE_JELLYFIN_SERVER_URL=http://your-jellyfin-server:8096
 VITE_JELLYFIN_API_KEY=your-admin-api-key-here
 ```
 
+**Optional:**
+
+- `SHARE_WATERMARK` (`VITE_SHARE_WATERMARK` for development): text to show in the footer of share images, such as your site's address. There is none by default.
+
 #### Getting an Admin API Key
 
 1. Log into your Jellyfin server as an administrator
