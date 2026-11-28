@@ -1,53 +1,40 @@
 import EmptyState from "../EmptyState";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import {} from "react-router-dom";
-import { useErrorBoundary } from "react-error-boundary";
 import { useFavoriteActors } from "@/hooks/queries/useFavoriteActors";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { ActorCard } from "./MoviesReviewPage/ActorCard";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import PageContainer from "../PageContainer";
-import { generateGuid } from "@/lib/utils";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 import { BaseItemPerson } from "@jellyfin/sdk/lib/generated-client";
 import { SimpleItemDto } from "@/lib/queries";
 
-const NEXT_PAGE = "/genres";
-
 export default function FavoriteActorsPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: favoriteActors, isLoading, error } = useFavoriteActors();
-
-  if (!isLoading && !error && favoriteActors && !favoriteActors.length) {
+  const query = useFavoriteActors();
+  const view = usePageView(query);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
+        backgroundColor="var(--orange-8)"
+      />
+    );
+  if (view.kind === "empty")
     return (
       <EmptyState
         title="No Favorite Actors Yet"
         backgroundColor="var(--orange-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/music-videos"
       />
     );
-  }
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  if (!favoriteActors?.length) {
-    return null;
-  }
+  const favoriteActors = view.data;
 
   return (
-    <PageContainer
-      backgroundColor="var(--orange-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/music-videos"
-    >
+    <PageContainer backgroundColor="var(--orange-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>
@@ -77,7 +64,7 @@ export default function FavoriteActorsPage() {
                   seenInShows: SimpleItemDto[];
                 }) => (
                   <ActorCard
-                    key={generateGuid()}
+                    key={actor.details.Id ?? actor.name}
                     name={actor.name}
                     count={actor.count}
                     details={actor.details}

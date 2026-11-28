@@ -1,37 +1,15 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import { styled } from "@stitches/react";
 import { motion } from "framer-motion";
 import TimeframeSelector from "./TimeframeSelector";
-
-// Define navigation items with their paths and display names
-const navigationItems = [
-  { path: "/TopTen", name: "Top 10" },
-  { path: "/first-watched", name: "First Watched" },
-  { path: "/movies", name: "Movies" },
-  { path: "/shows", name: "TV Shows" },
-  { path: "/audio", name: "Music" },
-  { path: "/music-videos", name: "Music Videos" },
-  { path: "/actors", name: "Favorite Actors" },
-  { path: "/genres", name: "Genres" },
-  { path: "/tv", name: "Live TV" },
-  { path: "/critically-acclaimed", name: "Critically Acclaimed" },
-  { path: "/oldest-movie", name: "Oldest Movie" },
-  { path: "/oldest-show", name: "Oldest Show" },
-  { path: "/new-this-year", name: "New This Year" },
-  { path: "/holidays", name: "Holiday Watching" },
-  { path: "/minutes-per-day", name: "Minutes Per Day" },
-  { path: "/show-of-the-month", name: "Show of the Month" },
-  { path: "/unfinished-shows", name: "Unfinished Shows" },
-  { path: "/device-stats", name: "Device Stats" },
-  { path: "/punch-card", name: "Activity Calendar" },
-];
+import { STORY } from "@/state/story";
+import { useSession } from "@/features/session/useSession";
 
 const Navigation = () => {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const location = useLocation();
+  const { signOut } = useSession();
   const [isOpen, setIsOpen] = useState(false);
 
   // Don't show navigation on splash or configuration pages
@@ -39,22 +17,23 @@ const Navigation = () => {
     return null;
   }
 
+  const isCurrent = (path: string) =>
+    location.pathname.toLowerCase() === path.toLowerCase();
+
   const toggleNav = () => {
     setIsOpen(!isOpen);
   };
 
-  const handleTimeframeChange = () => {
-    // Every query reads the selected timeframe when it runs. Resetting them re-runs the
-    // ones on screen now and the others the next time their page opens, with no reload.
-    void queryClient.resetQueries();
-  };
-
   return (
     <>
-      <NavToggle onClick={toggleNav}>{isOpen ? "✕" : "☰"}</NavToggle>
+      <NavToggle onClick={toggleNav} aria-label="Menu" aria-expanded={isOpen}>
+        {isOpen ? "✕" : "☰"}
+      </NavToggle>
 
       <SideNav
         as={motion.div}
+        data-testid="side-nav"
+        aria-label="Pages"
         initial={{ x: "-100%" }}
         animate={{ x: isOpen ? 0 : "-100%" }}
         transition={{ duration: 0.3 }}
@@ -65,14 +44,15 @@ const Navigation = () => {
         </NavHeader>
 
         <TimeframeContainer>
-          <TimeframeSelector onTimeframeChange={handleTimeframeChange} />
+          <TimeframeSelector />
         </TimeframeContainer>
 
         <NavList>
-          {navigationItems.map((item) => (
+          {STORY.map((item) => (
             <NavItem
               key={item.path}
-              isActive={location.pathname === item.path}
+              isActive={isCurrent(item.path)}
+              aria-current={isCurrent(item.path) ? "page" : undefined}
               onClick={() => {
                 void navigate(item.path);
                 setIsOpen(false);
@@ -82,6 +62,15 @@ const Navigation = () => {
             </NavItem>
           ))}
         </NavList>
+        <SignOutButton
+          onClick={() => {
+            signOut();
+            setIsOpen(false);
+            void navigate("/configure");
+          }}
+        >
+          Sign out
+        </SignOutButton>
       </SideNav>
 
       {isOpen && <Overlay onClick={toggleNav} />}
@@ -170,6 +159,17 @@ const NavItem = styled("li", {
       },
     },
   },
+});
+
+const SignOutButton = styled("button", {
+  margin: "12px 20px 0",
+  padding: "10px",
+  background: "none",
+  border: "1px solid rgba(255, 255, 255, 0.3)",
+  borderRadius: "8px",
+  color: "white",
+  cursor: "pointer",
+  "&:hover": { borderColor: "#FFD700", color: "#FFD700" },
 });
 
 const NavToggle = styled("button", {

@@ -1,24 +1,21 @@
 import EmptyState from "../EmptyState";
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
-import { useErrorBoundary } from "react-error-boundary";
 import { useWatchedOnDate } from "@/hooks/queries/useWatchedOnDate";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
-import { generateGuid } from "@/lib/utils";
-import { getCachedHiddenIds, setCachedHiddenId } from "@/lib/cache";
 import { getHolidayDates } from "@/lib/holiday-helpers";
 import { subDays } from "date-fns";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/minutes-per-day";
+import { usePageViews, retryAll } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
+import { useHiddenItems } from "@/features/hidden/useHiddenItems";
 
 export default function HolidayReviewPage() {
-  const { showBoundary } = useErrorBoundary();
-  const [hiddenIds, setHiddenIds] = useState<string[]>(getCachedHiddenIds());
+  const { visible, hide } = useHiddenItems();
 
   const dates = useMemo(() => {
     const today = new Date();
@@ -31,68 +28,35 @@ export default function HolidayReviewPage() {
     };
   }, []);
 
-  const {
-    data: christmas,
-    isLoading: l1,
-    error: e1,
-  } = useWatchedOnDate(dates.christmas);
-  const {
-    data: christmasEve,
-    isLoading: l2,
-    error: e2,
-  } = useWatchedOnDate(dates.christmasEve);
-  const {
-    data: halloween,
-    isLoading: l3,
-    error: e3,
-  } = useWatchedOnDate(dates.halloween);
-  const {
-    data: valentines,
-    isLoading: l4,
-    error: e4,
-  } = useWatchedOnDate(dates.valentines);
-
-  const firstError = e1 || e2 || e3 || e4;
-  if (firstError) {
-    showBoundary(firstError);
-  }
-
-  if (l1 || l2 || l3 || l4) {
-    return <LoadingSpinner />;
-  }
-
-  const filterHidden = (items: { id?: string }[] | undefined) =>
-    items?.filter(
-      (item: { id?: string }) => !hiddenIds.includes(item.id ?? "")
-    ) ?? [];
-
-  const christmasItems = filterHidden(christmas);
-  const christmasEveItems = filterHidden(christmasEve);
-  const halloweenItems = filterHidden(halloween);
-  const valentinesItems = filterHidden(valentines);
-
-  if (
-    !christmasItems.length &&
-    !christmasEveItems.length &&
-    !halloweenItems.length &&
-    !valentinesItems.length
-  ) {
+  const christmas = useWatchedOnDate(dates.christmas);
+  const christmasEve = useWatchedOnDate(dates.christmasEve);
+  const halloween = useWatchedOnDate(dates.halloween);
+  const valentines = useWatchedOnDate(dates.valentines);
+  const queries = [christmas, christmasEve, halloween, valentines] as const;
+  const view = usePageViews([...queries], (lists) =>
+    lists.every((items) => visible(items).length === 0)
+  );
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={retryAll(queries)}
+        backgroundColor="var(--grass-8)"
+      />
+    );
+  if (view.kind === "empty")
     return (
       <EmptyState
         title="No Holiday Viewing Data"
         backgroundColor="var(--grass-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/new-this-year"
       />
     );
-  }
+  const [christmasItems, christmasEveItems, halloweenItems, valentinesItems] =
+    view.data.map((items) => visible(items));
 
   return (
-    <PageContainer
-      backgroundColor="var(--grass-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/new-this-year"
-    >
+    <PageContainer backgroundColor="var(--grass-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>
@@ -121,12 +85,9 @@ export default function HolidayReviewPage() {
               >
                 {christmasItems.map((item: { id?: string }) => (
                   <MovieCard
-                    key={generateGuid()}
+                    key={item.id}
                     item={item}
-                    onHide={() => {
-                      setCachedHiddenId(item.id ?? "");
-                      setHiddenIds([...hiddenIds, item.id ?? ""]);
-                    }}
+                    onHide={() => hide(item.id ?? "")}
                   />
                 ))}
               </Grid>
@@ -144,12 +105,9 @@ export default function HolidayReviewPage() {
               >
                 {christmasEveItems.map((item: { id?: string }) => (
                   <MovieCard
-                    key={generateGuid()}
+                    key={item.id}
                     item={item}
-                    onHide={() => {
-                      setCachedHiddenId(item.id ?? "");
-                      setHiddenIds([...hiddenIds, item.id ?? ""]);
-                    }}
+                    onHide={() => hide(item.id ?? "")}
                   />
                 ))}
               </Grid>
@@ -167,12 +125,9 @@ export default function HolidayReviewPage() {
               >
                 {halloweenItems.map((item: { id?: string }) => (
                   <MovieCard
-                    key={generateGuid()}
+                    key={item.id}
                     item={item}
-                    onHide={() => {
-                      setCachedHiddenId(item.id ?? "");
-                      setHiddenIds([...hiddenIds, item.id ?? ""]);
-                    }}
+                    onHide={() => hide(item.id ?? "")}
                   />
                 ))}
               </Grid>
@@ -190,12 +145,9 @@ export default function HolidayReviewPage() {
               >
                 {valentinesItems.map((item: { id?: string }) => (
                   <MovieCard
-                    key={generateGuid()}
+                    key={item.id}
                     item={item}
-                    onHide={() => {
-                      setCachedHiddenId(item.id ?? "");
-                      setHiddenIds([...hiddenIds, item.id ?? ""]);
-                    }}
+                    onHide={() => hide(item.id ?? "")}
                   />
                 ))}
               </Grid>

@@ -1,20 +1,14 @@
-import { getImageApi } from "@jellyfin/sdk/lib/utils/api";
 import { ImageType } from "@jellyfin/sdk/lib/generated-client";
-import { getAuthenticatedJellyfinApi } from "../jellyfin-api";
-import { getCacheValue, setCacheValue } from "../cache";
 
-export const getImageUrlById = async (id: string): Promise<string> => {
-  const cacheKey = `imageUrlCache_${id}`;
-  const cachedUrl = getCacheValue(cacheKey);
-  if (cachedUrl) {
-    return cachedUrl;
-  }
-  const api = getImageApi(await getAuthenticatedJellyfinApi());
-  const url = api.getItemImageUrlById(id, ImageType.Primary, {
-    maxWidth: 300,
-    width: 300,
-    quality: 90,
+/**
+ * The Primary image of an item. Jellyfin serves images without a token, so the
+ * URL is a pure function of the server and the id and needs no request.
+ */
+export const imageUrl = (serverUrl: string, id: string): string => {
+  const params = new URLSearchParams({
+    maxWidth: "300",
+    width: "300",
+    quality: "90",
   });
-  setCacheValue(cacheKey, url);
-  return url;
+  return `${serverUrl}/Items/${encodeURIComponent(id)}/Images/${ImageType.Primary}?${params.toString()}`;
 };

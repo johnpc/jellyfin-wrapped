@@ -30,3 +30,9 @@ dist-ssr
 !.env.example
 !.env.server.example
 server/.env
+
+# Test output
+.features-gen
+test-results
+playwright-report
+coverage

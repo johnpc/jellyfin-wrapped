@@ -1,70 +1,65 @@
 import EmptyState from "../EmptyState";
-import { useEffect, useState } from "react";
 import { Container, Grid, Card, Text } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import { useErrorBoundary } from "react-error-boundary";
 import { useUnfinishedShows } from "@/hooks/queries/useUnfinishedShows";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import { format } from "date-fns";
-import { getImageUrlById, UnfinishedShowDto } from "@/lib/queries";
+import { UnfinishedShowDto } from "@/lib/queries";
 import PageContainer from "../PageContainer";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
+import { useItemImageUrl } from "@/hooks/useItemImageUrl";
 
-const NEXT_PAGE = "/device-stats";
+const BACKGROUND = "var(--plum-8)";
 
-type ShowWithPoster = UnfinishedShowDto & { posterUrl?: string };
+function UnfinishedShowCard({ show }: { show: UnfinishedShowDto }) {
+  const posterUrl = useItemImageUrl(show.item.id);
+  return (
+    <Card>
+      {posterUrl && (
+        <img
+          src={posterUrl}
+          alt={show.item.name ?? ""}
+          style={{ width: "100%", borderRadius: "8px", marginBottom: "12px" }}
+        />
+      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <Text size="4" weight="bold">
+          {show.item.name}
+        </Text>
+        <Text size="2" color="gray">
+          {show.watchedEpisodes} / {show.totalEpisodes} episodes
+        </Text>
+        <Text size="1" color="gray">
+          Last watched: {format(show.lastWatchedDate, "MMM d, yyyy")}
+        </Text>
+      </div>
+    </Card>
+  );
+}
 
 export default function UnfinishedShowsPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: shows, isLoading, error } = useUnfinishedShows();
-  const [showsWithPosters, setShowsWithPosters] = useState<ShowWithPoster[]>(
-    []
-  );
-
-  useEffect(() => {
-    if (!shows) return;
-
-    const fetchPosters = async () => {
-      const withPosters = await Promise.all(
-        shows.map(async (show: UnfinishedShowDto) => {
-          const posterUrl = show.item.id
-            ? await getImageUrlById(show.item.id)
-            : undefined;
-          return { ...show, posterUrl };
-        })
-      );
-      setShowsWithPosters(withPosters);
-    };
-
-    void fetchPosters();
-  }, [shows]);
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  if (!showsWithPosters.length) {
+  const query = useUnfinishedShows();
+  const view = usePageView(query);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
     return (
-      <EmptyState
-        title="No Unfinished Shows"
-        backgroundColor="var(--plum-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/show-of-the-month"
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
+        backgroundColor={BACKGROUND}
       />
     );
-  }
+  if (view.kind === "empty")
+    return (
+      <EmptyState title="No Unfinished Shows" backgroundColor={BACKGROUND} />
+    );
+  const shows = view.data;
 
   return (
-    <PageContainer
-      backgroundColor="var(--plum-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/show-of-the-month"
-    >
+    <PageContainer backgroundColor={BACKGROUND}>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>
@@ -77,37 +72,8 @@ export default function UnfinishedShowsPage() {
           </div>
 
           <Grid columns={{ initial: "1", sm: "2", md: "3" }} gap="4">
-            {showsWithPosters.slice(0, 12).map((show: ShowWithPoster) => (
-              <Card key={show.item.id}>
-                {show.posterUrl && (
-                  <img
-                    src={show.posterUrl}
-                    alt={show.item.name ?? ""}
-                    style={{
-                      width: "100%",
-                      borderRadius: "8px",
-                      marginBottom: "12px",
-                    }}
-                  />
-                )}
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
-                  }}
-                >
-                  <Text size="4" weight="bold">
-                    {show.item.name}
-                  </Text>
-                  <Text size="2" color="gray">
-                    {show.watchedEpisodes} / {show.totalEpisodes} episodes
-                  </Text>
-                  <Text size="1" color="gray">
-                    Last watched: {format(show.lastWatchedDate, "MMM d, yyyy")}
-                  </Text>
-                </div>
-              </Card>
+            {shows.slice(0, 12).map((show) => (
+              <UnfinishedShowCard key={show.item.id} show={show} />
             ))}
           </Grid>
         </Grid>

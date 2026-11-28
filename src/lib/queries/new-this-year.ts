@@ -2,7 +2,6 @@ import { getItemsApi } from "@jellyfin/sdk/lib/utils/api";
 import { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { addDays, isSameDay } from "date-fns";
 import { getAuthenticatedJellyfinApi } from "../jellyfin-api";
-import { getCachedHiddenIds } from "../cache";
 import {
   getCurrentUserId,
   getStartDate,
@@ -58,10 +57,9 @@ export const listNewThisYear = async (): Promise<NewLibraryItem[]> => {
     enableUserData: false,
   });
 
-  const hiddenIds = getCachedHiddenIds();
   const added: NewLibraryItem[] = [];
   for (const dto of response.data.Items ?? []) {
-    if (!dto.Id || !dto.DateCreated || hiddenIds.includes(dto.Id)) continue;
+    if (!dto.Id || !dto.DateCreated) continue;
     const addedAt = new Date(dto.DateCreated);
     if (addedAt < startDate || addedAt > upperBound) continue;
     added.push({

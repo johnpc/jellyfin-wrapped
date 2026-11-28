@@ -17,4 +17,10 @@ export default defineConfig({
       "/api": process.env.WRAPPED_SERVER_URL ?? "http://localhost:3000",
     },
   },
+  preview: {
+    // The e2e suite runs the production build the same way (see playwright.config.ts).
+    proxy: {
+      "/api": process.env.WRAPPED_SERVER_URL ?? "http://localhost:3000",
+    },
+  },
 });

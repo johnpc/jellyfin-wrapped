@@ -1,59 +1,44 @@
 import EmptyState from "../EmptyState";
-import { useState } from "react";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 
-import { useErrorBoundary } from "react-error-boundary";
 import { useShows } from "@/hooks/queries/useShows";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
 import { LoadingSpinner } from "../LoadingSpinner";
-import { getCachedHiddenIds, setCachedHiddenId } from "@/lib/cache";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/audio";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
+import { useHiddenItems } from "@/features/hidden/useHiddenItems";
+import { HiddenItemsNotice } from "@/features/hidden/HiddenItemsNotice";
 
 export default function ShowReviewPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: shows, isLoading, error } = useShows();
-  const [hiddenIds, setHiddenIds] = useState<string[]>(getCachedHiddenIds());
-
-  const visibleShows =
-    shows?.filter(
-      (show: { item: { id?: string } }) =>
-        !hiddenIds.includes(show.item.id ?? "")
-    ) ?? [];
-
-  if (!isLoading && !error && shows && !visibleShows.length) {
+  const query = useShows();
+  const { visible, hide } = useHiddenItems();
+  const view = usePageView(
+    query,
+    (shows) => visible(shows.map((s) => s.item)).length === 0
+  );
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
     return (
-      <EmptyState
-        title="No Shows Watched"
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
         backgroundColor="var(--yellow-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/movies"
       />
     );
-  }
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  if (!visibleShows.length) {
-    return null;
-  }
+  if (view.kind === "empty")
+    return (
+      <EmptyState title="No Shows Watched" backgroundColor="var(--yellow-8)" />
+    );
+  const visibleShows = view.data.filter(
+    (show) => visible([show.item]).length > 0
+  );
 
   return (
-    <PageContainer
-      backgroundColor="var(--yellow-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/movies"
-    >
+    <PageContainer backgroundColor="var(--yellow-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>
@@ -85,14 +70,12 @@ export default function ShowReviewPage() {
                     item={show.item}
                     episodeCount={show.episodeCount}
                     playbackTime={show.playbackTime}
-                    onHide={() => {
-                      setCachedHiddenId(show.item.id ?? "");
-                      setHiddenIds([...hiddenIds, show.item.id ?? ""]);
-                    }}
+                    onHide={() => hide(show.item.id ?? "")}
                   />
                 )
               )}
           </Grid>
+          <HiddenItemsNotice items={view.data.map((show) => show.item)} />
         </Grid>
       </Container>
     </PageContainer>

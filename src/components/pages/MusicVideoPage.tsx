@@ -1,45 +1,38 @@
 import EmptyState from "../EmptyState";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import { useErrorBoundary } from "react-error-boundary";
 import { useMusicVideos } from "@/hooks/queries/useMusicVideos";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/actors";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
 export default function MusicVideoPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: musicVideos, isLoading, error } = useMusicVideos();
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  if (!musicVideos?.length) {
+  const query = useMusicVideos();
+  const view = usePageView(query);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
+        backgroundColor="var(--red-8)"
+      />
+    );
+  if (view.kind === "empty")
     return (
       <EmptyState
         title="No Music Videos Watched"
         backgroundColor="var(--red-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/audio"
       />
     );
-  }
+  const musicVideos = view.data;
 
   return (
-    <PageContainer
-      backgroundColor="var(--red-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/audio"
-    >
+    <PageContainer backgroundColor="var(--red-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

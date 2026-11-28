@@ -1,19 +1,39 @@
 import { Api, Jellyfin } from "@jellyfin/sdk";
+import type { SessionCredentials } from "@/state/session";
+import { SessionExpiredError } from "@/features/session/jellyfinClient";
 
-import {
-  getCacheValue,
-  JELLYFIN_AUTH_TOKEN_CACHE_KEY,
-  JELLYFIN_PASSWORD_CACHE_KEY,
-  JELLYFIN_SERVER_URL_CACHE_KEY,
-  JELLYFIN_USERNAME_CACHE_KEY,
-  removeCacheValue,
-  setCacheValue,
-} from "./cache";
+// The query layer runs outside React, so the SessionProvider registers the
+// signed-in client here. Nothing else creates authenticated clients.
+type ActiveSession = {
+  client: Api;
+  credentials: SessionCredentials;
+  onExpired: () => void;
+};
+let active: ActiveSession | null = null;
 
-let api: Api | null = null;
-let adminApi: Api | null = null;
-const sleep = (durationMs: number) =>
-  new Promise((resolve) => setTimeout(resolve, durationMs));
+export function setActiveSession(next: ActiveSession | null): void {
+  active = next;
+}
+
+/** The signed-in client. Throws when there is no session (the caller's query fails fast). */
+export const getAuthenticatedJellyfinApi = (): Promise<Api> => {
+  if (!active) return Promise.reject(new SessionExpiredError());
+  return Promise.resolve(active.client);
+};
+
+export const getActiveCredentials = (): SessionCredentials | null =>
+  active?.credentials ?? null;
+
+/** Remember the user id the server told us, for later synchronous reads. */
+export const rememberActiveUserId = (userId: string): void => {
+  if (active) active.credentials = { ...active.credentials, userId };
+};
+
+/** Called when a request outside the SDK (the backend proxy) sees a 401. */
+export const reportSessionExpired = (): SessionExpiredError => {
+  active?.onExpired();
+  return new SessionExpiredError();
+};
 
 // Get environment variables
 export const getEnvVar = (name: string): string | undefined => {
@@ -26,20 +46,6 @@ export const getEnvVar = (name: string): string | undefined => {
   return import.meta.env[`VITE_${name}`] as string | undefined;
 };
 
-const getServerUrl = (): string => {
-  const envServerUrl = getEnvVar("JELLYFIN_SERVER_URL");
-  if (envServerUrl) {
-    return envServerUrl;
-  }
-
-  const cachedServerUrl = getCacheValue(JELLYFIN_SERVER_URL_CACHE_KEY);
-  if (!cachedServerUrl) {
-    throw new Error("JELLYFIN_SERVER_URL environment variable is required");
-  }
-
-  return cachedServerUrl;
-};
-
 const getAdminApiKey = (): string => {
   const adminApiKey = getEnvVar("JELLYFIN_API_KEY");
   if (!adminApiKey) {
@@ -48,99 +54,16 @@ const getAdminApiKey = (): string => {
   return adminApiKey;
 };
 
+// Direct mode only: the admin key from the environment, no session involved.
 export const getAdminJellyfinApi = (): Api => {
-  const serverUrl = getServerUrl();
-  const apiKey = getAdminApiKey();
-
-  adminApi = authenticateByAuthToken(serverUrl, apiKey);
-  return adminApi;
-};
-export const getAuthenticatedJellyfinApi = async (): Promise<Api> => {
-  if (api && api.accessToken) {
-    return api;
-  }
-
-  const serverUrl = getServerUrl();
-  const username = getCacheValue(JELLYFIN_USERNAME_CACHE_KEY) ?? "";
-  const password = getCacheValue(JELLYFIN_PASSWORD_CACHE_KEY) ?? "";
-  const jellyfinAuthToken = getCacheValue(JELLYFIN_AUTH_TOKEN_CACHE_KEY);
-
-  if (!username && !jellyfinAuthToken) {
-    throw new Error(
-      "Missing credentials in localStorage. Please configure your Jellyfin connection."
-    );
-  }
-
-  // Attempt to authenticate with stored credentials
-  if (jellyfinAuthToken) {
-    api = authenticateByAuthToken(serverUrl, jellyfinAuthToken);
-  } else {
-    api = await authenticateByUserName(serverUrl, username, password);
-    // No, I cannot explain why this needs to happen twice with long delay.
-    // However, if omitted, you cannot refresh the page from a specific route.
-    await sleep(1000);
-    api = await authenticateByUserName(serverUrl, username, password);
-  }
-  return api;
-};
-
-export const authenticateByAuthToken = (
-  serverUrl: string,
-  jellyfinApiKey: string
-): Api => {
-  const jellyfin = new Jellyfin({
-    clientInfo: {
-      name: "Jellyfin-Wrapped",
-      version: "1.0.0",
-    },
-    deviceInfo: {
-      name: "Jellyfin-Wrapped",
-      id: "Jellyfin-Wrapped",
-    },
-  });
-  api = jellyfin.createApi(serverUrl, jellyfinApiKey);
-  return api;
-};
-
-export const authenticateByUserName = async (
-  serverUrl: string,
-  username: string,
-  password: string
-): Promise<Api> => {
-  if (api?.accessToken) {
-    return api;
+  const serverUrl =
+    getEnvVar("JELLYFIN_SERVER_URL") ?? active?.credentials.serverUrl;
+  if (!serverUrl) {
+    throw new Error("JELLYFIN_SERVER_URL environment variable is required");
   }
   const jellyfin = new Jellyfin({
-    clientInfo: {
-      name: "Jellyfin-Wrapped",
-      version: "1.0.0",
-    },
-    deviceInfo: {
-      name: "Jellyfin-Wrapped",
-      id: "Jellyfin-Wrapped",
-    },
+    clientInfo: { name: "Jellyfin-Wrapped", version: "1.0.0" },
+    deviceInfo: { name: "Jellyfin-Wrapped", id: "Jellyfin-Wrapped" },
   });
-  console.log("Connecting to server...", { serverUrl, username });
-  const client = jellyfin.createApi(serverUrl);
-  try {
-    await client.authenticateUserByName(username, password);
-  } catch (error) {
-    console.error("Connection failed:", error);
-    const status = (error as { response?: { status?: number } }).response
-      ?.status;
-    throw new Error(
-      status === 401
-        ? "Incorrect username or password."
-        : status
-          ? "The server rejected the sign-in."
-          : "Could not reach the server. Check the URL."
-    );
-  }
-  // Keep the session token, not the password, so later page loads do not need
-  // the password and it is never left in localStorage.
-  if (client.accessToken)
-    setCacheValue(JELLYFIN_AUTH_TOKEN_CACHE_KEY, client.accessToken);
-  removeCacheValue(JELLYFIN_PASSWORD_CACHE_KEY);
-  api = client;
-  return client;
+  return jellyfin.createApi(serverUrl, getAdminApiKey());
 };
