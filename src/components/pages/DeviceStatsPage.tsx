@@ -1,5 +1,4 @@
 import EmptyState from "../EmptyState";
-import { useRef } from "react";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 import { useErrorBoundary } from "react-error-boundary";
@@ -7,6 +6,7 @@ import * as d3 from "d3";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import { useDeviceStats } from "@/hooks/queries/useDeviceStats";
+import { useContainerWidth } from "@/hooks/useContainerWidth";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { PieChart } from "../charts/PieChart";
 import PageContainer from "../PageContainer";
@@ -22,7 +22,7 @@ const CHART_COLORS = {
 export default function DeviceStatsPage() {
   const { showBoundary } = useErrorBoundary();
   const { data: deviceStats, isLoading, error } = useDeviceStats();
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerRef, containerWidth] = useContainerWidth();
 
   if (error) {
     showBoundary(error);
@@ -42,8 +42,6 @@ export default function DeviceStatsPage() {
       />
     );
   }
-
-  const containerWidth = containerRef.current?.clientWidth || 600;
 
   const deviceData = deviceStats.deviceUsage.map(
     (d: { deviceName: string; minutes: number }) => ({
