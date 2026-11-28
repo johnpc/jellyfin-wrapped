@@ -2,6 +2,7 @@ import { ReactNode, RefObject, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ShareButton } from "@/components/ShareButton";
 import { renderElement, renderPage } from "@/lib/share";
+import { OFFSCREEN } from "@/lib/share-constants";
 import { SHARE_CARDS } from "@/components/share/registry";
 import { Box, Button, Flex } from "@radix-ui/themes";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -85,15 +86,7 @@ const PageContainer = ({
         {children}
       </div>
       {card && (
-        <div
-          aria-hidden
-          style={{
-            position: "fixed",
-            left: -10000,
-            top: 0,
-            pointerEvents: "none",
-          }}
-        >
+        <div aria-hidden style={OFFSCREEN}>
           <div ref={cardRef}>{card}</div>
         </div>
       )}

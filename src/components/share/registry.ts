@@ -1,26 +1,22 @@
 import type { ComponentType } from "react";
-import type { CardProps } from "./ShareShell";
-import {
-  AudioCard,
-  CalendarCard,
-  CriticalCard,
-  DeviceCard,
-  FirstWatchedCard,
-  HolidayCard,
-  LiveTvCard,
-  MinutesCard,
-  MusicVideosCard,
-  OldestMovieCard,
-  OldestShowCard,
-  ShowOfMonthCard,
-} from "./cards";
-import {
-  ActorsCard,
-  GenreCard,
-  MoviesCard,
-  ShowsCard,
-  UnfinishedCard,
-} from "./cards2";
+import type { CardProps } from "./types";
+import { ActorsCard } from "./cards/ActorsCard";
+import { AudioCard } from "./cards/AudioCard";
+import { CalendarCard } from "./cards/CalendarCard";
+import { CriticalCard } from "./cards/CriticalCard";
+import { DeviceCard } from "./cards/DeviceCard";
+import { FirstWatchedCard } from "./cards/FirstWatchedCard";
+import { GenreCard } from "./cards/GenreCard";
+import { HolidayCard } from "./cards/HolidayCard";
+import { LiveTvCard } from "./cards/LiveTvCard";
+import { MinutesCard } from "./cards/MinutesCard";
+import { MoviesCard } from "./cards/MoviesCard";
+import { MusicVideosCard } from "./cards/MusicVideosCard";
+import { OldestMovieCard } from "./cards/OldestMovieCard";
+import { OldestShowCard } from "./cards/OldestShowCard";
+import { ShowOfMonthCard } from "./cards/ShowOfMonthCard";
+import { ShowsCard } from "./cards/ShowsCard";
+import { UnfinishedCard } from "./cards/UnfinishedCard";
 
 // Pages that share a purpose-built 9:16 card. The others fall back to a poster wall or a crop.
 export const SHARE_CARDS: Record<string, ComponentType<CardProps>> = {

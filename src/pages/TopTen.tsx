@@ -9,7 +9,7 @@ import PageContainer from "@/components/PageContainer";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import { usePageView } from "@/hooks/usePageView";
-import { TopTenShareCard } from "@/components/share/TopTenShareCard";
+import { TopTenShareCard } from "@/components/share/cards/TopTenShareCard";
 import { formatTimeframeLabel, getCurrentTimeframe } from "@/lib/timeframe";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";

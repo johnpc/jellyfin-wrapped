@@ -10,7 +10,7 @@ import { useMovies } from "@/hooks/queries/useMovies";
 import { useShows } from "@/hooks/queries/useShows";
 import { useAudio } from "@/hooks/queries/useAudio";
 import { formatTimeframeRange, getCurrentTimeframe } from "@/lib/timeframe";
-import { CARD_GRADIENT } from "@/lib/share";
+import { CARD_GRADIENT } from "@/lib/share-constants";
 import { getWatermark } from "@/lib/watermark";
 import type { SimpleItemDto } from "@/lib/queries";
 import { useItemImageUrl } from "@/hooks/useItemImageUrl";

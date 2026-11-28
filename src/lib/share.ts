@@ -1,18 +1,11 @@
 import { getWatermark } from "@/lib/watermark";
 import { formatTimeframeLabel, getCurrentTimeframe } from "@/lib/timeframe";
 import { getFontEmbedCSS, toBlob } from "html-to-image";
+import { OFFSCREEN_CSS, SHARE_RATIO } from "./share-constants";
 
 const BLANK =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-// The purple gradient on the Top 10 and Summary cards.
-export const CARD_GRADIENT =
-  "linear-gradient(160deg, #2D00F7 0%, #6A00FF 55%, #B100E8 100%)";
-
-// Every share image is portrait 9:16, the shape of a phone screen and of a story.
-const RATIO = 16 / 9;
-const OFFSCREEN = "position:fixed;left:-10000px;top:0;pointer-events:none;";
 
 // Embedding web fonts means fetching and encoding every font file. Do it once and reuse it.
 let fontCss: Promise<string> | undefined;
@@ -105,9 +98,9 @@ export async function renderPage(
 ): Promise<Blob> {
   await loadImages(el);
   const width = Math.min(440, Math.max(320, Math.round(el.clientWidth)));
-  const height = Math.round(width * RATIO);
+  const height = Math.round(width * SHARE_RATIO);
 
-  const holder = h("div", OFFSCREEN);
+  const holder = h("div", OFFSCREEN_CSS);
   const card = h(
     "div",
     `position:relative;box-sizing:border-box;overflow:hidden;width:${width}px;height:${height}px;padding:16px;background:${backgroundColor};color:white;font-family:inherit;`
