@@ -84,11 +84,12 @@ export default function CriticallyAcclaimedPage() {
                     <Text size="4" weight="bold" color="amber">
                       ⭐ {content.item.communityRating?.toFixed(1)} / 10
                     </Text>
-                    {content.item.productionYear && (
-                      <Text size="2" color="gray">
-                        {content.item.productionYear}
-                      </Text>
-                    )}
+                    {content.item.productionYear &&
+                      content.item.productionYear > 0 && (
+                        <Text size="2" color="gray">
+                          {content.item.productionYear}
+                        </Text>
+                      )}
                   </Flex>
                 </Flex>
               </Card>
