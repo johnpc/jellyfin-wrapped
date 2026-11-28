@@ -3,6 +3,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { ContentImage } from "@/components/ContentImage";
 import { RankBadge } from "@/components/RankBadge";
 import { formatWatchTime } from "@/lib/time-helpers";
+import { TopMovieDto } from "@/lib/queries/top-movies";
 import { SimpleItemDto } from "@/lib/queries";
 import PageContainer from "@/components/PageContainer";
 import { Container, Grid } from "@radix-ui/themes";
@@ -48,9 +49,9 @@ export const TopTen = () => {
                   gap: "1rem",
                 }}
               >
-                {data.movies.map((movie: SimpleItemDto, index: number) => (
+                {data.movies.map((movie: TopMovieDto, index: number) => (
                   <div
-                    key={movie.id}
+                    key={movie.item.id}
                     style={{
                       display: "flex",
                       alignItems: "center",
@@ -61,7 +62,7 @@ export const TopTen = () => {
                     }}
                   >
                     <RankBadge rank={index + 1} />
-                    <ContentImage item={movie} />
+                    <ContentImage item={movie.item} />
                     <div style={{ flex: 1 }}>
                       <h3
                         style={{
@@ -70,7 +71,7 @@ export const TopTen = () => {
                           color: "white",
                         }}
                       >
-                        {movie.name}
+                        {movie.item.name}
                       </h3>
                       <p
                         style={{
@@ -78,7 +79,7 @@ export const TopTen = () => {
                           color: "rgba(255, 255, 255, 0.7)",
                         }}
                       >
-                        {formatWatchTime((movie.durationSeconds ?? 0) / 60)}
+                        {formatWatchTime(movie.playbackTime / 60)}
                       </p>
                     </div>
                   </div>
