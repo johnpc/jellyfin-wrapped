@@ -23,4 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 .eslintcache
-.env.server
+
+# Local environment files (may hold Jellyfin tokens); the *.example files are tracked
+.env
+.env.*
+!.env.example
+!.env.server.example
+server/.env
