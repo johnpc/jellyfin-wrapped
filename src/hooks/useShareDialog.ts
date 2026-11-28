@@ -9,6 +9,9 @@ import {
   type ShareState,
 } from "@/state/share";
 
+// Long enough after the page opens that encoding the fonts does not compete with its first paint.
+const FONT_WARM_DELAY_MS = 2000;
+
 export type ShareDialog = {
   state: ShareState;
   open: boolean;
@@ -24,7 +27,7 @@ export function useShareDialog(capture: () => Promise<Blob>): ShareDialog {
 
   // Encode the fonts once in the background so the first share is not slower than the rest.
   useEffect(() => {
-    const t = setTimeout(warmShare, 2000);
+    const t = setTimeout(warmShare, FONT_WARM_DELAY_MS);
     return () => clearTimeout(t);
   }, []);
 

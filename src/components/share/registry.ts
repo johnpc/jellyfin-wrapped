@@ -19,7 +19,8 @@ import { ShowOfMonthCard } from "./cards/ShowOfMonthCard";
 import { ShowsCard } from "./cards/ShowsCard";
 import { UnfinishedCard } from "./cards/UnfinishedCard";
 
-// Pages that share a purpose-built 9:16 card. The others fall back to a poster wall or a crop.
+// Every story page shares a purpose-built 9:16 card (TopTen and Summary bring their own; see
+// registry.test.ts). A card with nothing to show falls back to a poster wall or the page.
 export const SHARE_CARDS: Record<string, ComponentType<CardProps>> = {
   "/first-watched": FirstWatchedCard,
   "/audio": AudioCard,
