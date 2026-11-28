@@ -3,7 +3,12 @@ import { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 import { addDays, isSameDay } from "date-fns";
 import { getAuthenticatedJellyfinApi } from "../jellyfin-api";
 import { getCachedHiddenIds } from "../cache";
-import { getCurrentUserId, getStartDate, getEndDate } from "./utils";
+import {
+  getCurrentUserId,
+  getStartDate,
+  getEndDate,
+  toReleaseYear,
+} from "./utils";
 import { SimpleItemDto } from "./types";
 
 export type NewLibraryItem = {
@@ -17,7 +22,7 @@ const toSimpleItemDto = (item: BaseItemDto): SimpleItemDto => ({
   id: item.Id,
   parentId: item.ParentId,
   name: item.Name,
-  productionYear: item.ProductionYear,
+  productionYear: toReleaseYear(item.ProductionYear),
   communityRating: item.CommunityRating,
   date: item.PremiereDate,
   genres: item.Genres,

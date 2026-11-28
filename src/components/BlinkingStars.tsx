@@ -1,10 +1,24 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
+const STAR_COUNT = 20;
+
+type StarPosition = { left: string; top: string };
+
+function randomStarPositions(): StarPosition[] {
+  return Array.from({ length: STAR_COUNT }, () => ({
+    left: `${Math.random() * 100}%`,
+    top: `${Math.random() * 100}%`,
+  }));
+}
+
 function BlinkingStars() {
+  // Positions are picked once per mount so the stars stay put across renders.
+  const [stars] = useState(randomStarPositions);
+
   return (
     <AnimatePresence>
-      {[...Array<number>(20)].map((_, i) => (
+      {stars.map((position, i) => (
         <motion.div
           key={i}
           initial={{ opacity: 0, scale: 0 }}
@@ -17,10 +31,7 @@ function BlinkingStars() {
             delay: i * 0.1,
           }}
           className="absolute w-2 h-2 bg-yellow-200 rounded-full"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-          }}
+          style={position}
         />
       ))}
     </AnimatePresence>

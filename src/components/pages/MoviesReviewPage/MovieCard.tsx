@@ -35,7 +35,7 @@ export function MovieCard({
 
   return (
     <div className="bg-card rounded-lg shadow-lg overflow-hidden">
-      <div className="aspect-[2/3] relative">
+      <div className="aspect-2/3 relative">
         <Avatar
           size="8"
           src={imageUrl}
@@ -63,9 +63,11 @@ export function MovieCard({
             />
           )}
         </h3>
-        <p className="text-sm text-muted-foreground">
-          {item.productionYear && `Released: ${item.productionYear}`}
-        </p>
+        {item.productionYear && item.productionYear > 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Released: {item.productionYear}
+          </p>
+        ) : null}
         {item.communityRating && (
           <p className="text-sm text-muted-foreground">
             Rating: ⭐ {item.communityRating.toFixed(1)}

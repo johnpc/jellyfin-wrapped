@@ -7,7 +7,7 @@ import {
   ITEM_CACHE_PREFIX,
   purgeOldItemCache,
 } from "../cache";
-import { getCurrentUserId } from "./utils";
+import { getCurrentUserId, toReleaseYear } from "./utils";
 import { SimpleItemDto } from "./types";
 import { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
 
@@ -96,7 +96,7 @@ export const getItemDtosByIds = async (
             id: item.Id,
             parentId: item.ParentId,
             name: item.Name,
-            productionYear: item.ProductionYear,
+            productionYear: toReleaseYear(item.ProductionYear),
             communityRating: item.CommunityRating,
             people: item.People,
             date: item.PremiereDate,
@@ -136,7 +136,7 @@ export const getItemDtosByIds = async (
           id: item.data.Id,
           parentId: item.data.ParentId,
           name: item.data.Name,
-          productionYear: item.data.ProductionYear,
+          productionYear: toReleaseYear(item.data.ProductionYear),
           communityRating: item.data.CommunityRating,
           people: item.data.People,
           date: item.data.PremiereDate,

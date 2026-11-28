@@ -34,7 +34,7 @@ export function ActorCard({
 
   return (
     <div className="bg-card rounded-lg shadow-lg overflow-hidden">
-      <div className="aspect-[2/3] relative">
+      <div className="aspect-2/3 relative">
         <Avatar
           size="8"
           src={imageUrl}

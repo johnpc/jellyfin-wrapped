@@ -1,6 +1,62 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+ * Tailwind v4 (via @tailwindcss/vite). Only the theme and utility layers are
+ * imported: Preflight (Tailwind's global reset) is intentionally left out.
+ * It was never in effect in this app (the old v3 `@tailwind` directives were
+ * inert without a plugin), Radix Themes ships its own component-scoped reset,
+ * and the stitches/inline-styled pages rely on browser default heading, list,
+ * and margin styles that Preflight would wipe out.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/*
+ * shadcn-style design tokens, migrated from tailwind.config.js. The old config
+ * pointed at `hsl(var(--card))` etc., but nothing ever defined those variables,
+ * so the values below are chosen to sit on the app's purple gradient
+ * (see components/ui/styled.tsx) with inherited white text.
+ *
+ * `inline` makes utilities bake in the value instead of referencing
+ * `var(--color-*)` at the element, which keeps `bg-background` from being
+ * hijacked by Radix Themes' own `--color-background` variable set on
+ * `.radix-themes`.
+ */
+@theme inline {
+  --color-background: #2d00f7;
+  --color-foreground: #ffffff;
+
+  --color-card: rgb(12 0 70 / 0.55);
+  --color-card-foreground: #ffffff;
+
+  --color-popover: #1a0a5e;
+  --color-popover-foreground: #ffffff;
+
+  --color-primary: #ffd700;
+  --color-primary-foreground: #2d00f7;
+
+  --color-secondary: rgb(255 255 255 / 0.12);
+  --color-secondary-foreground: #ffffff;
+
+  --color-muted: rgb(255 255 255 / 0.08);
+  --color-muted-foreground: rgb(255 255 255 / 0.72);
+
+  --color-accent: #00e1ff;
+  --color-accent-foreground: #2d00f7;
+
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: rgb(255 255 255 / 0.15);
+  --color-input: rgb(255 255 255 / 0.2);
+  --color-ring: #ffd700;
+
+  --color-chart-1: #ffd700;
+  --color-chart-2: #00e1ff;
+  --color-chart-3: #8be8ff;
+  --color-chart-4: #ffe566;
+  --color-chart-5: #6a00ff;
+}
+
 body {
   margin: 0;
 }
