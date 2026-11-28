@@ -35,7 +35,7 @@ export default function ScrollingText({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 1 }}
-      className="bg-indigo-700 bg-opacity-50 rounded-lg p-6 border-2 border-indigo-500 shadow-inner h-96 overflow-scroll"
+      className="bg-indigo-700/50 rounded-lg p-6 border-2 border-indigo-500 shadow-inner h-96 overflow-scroll"
       ref={containerRef}
     >
       {generatedImage ? (
