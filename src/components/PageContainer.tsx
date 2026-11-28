@@ -1,7 +1,8 @@
 import { ReactNode, RefObject, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ShareButton } from "@/components/ShareButton";
-import { renderElement, renderPage } from "@/lib/share";
+import { renderElement } from "@/lib/share";
+import { renderPage } from "@/lib/share-page";
 import { OFFSCREEN } from "@/lib/share-constants";
 import { SHARE_CARDS } from "@/components/share/registry";
 import { Box, Button, Flex } from "@radix-ui/themes";
@@ -87,7 +88,9 @@ const PageContainer = ({
       </div>
       {card && (
         <div aria-hidden style={OFFSCREEN}>
-          <div ref={cardRef}>{card}</div>
+          <div ref={cardRef} data-share-capture="card">
+            {card}
+          </div>
         </div>
       )}
 

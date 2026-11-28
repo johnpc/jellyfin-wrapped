@@ -1,7 +1,4 @@
-import { getWatermark } from "@/lib/watermark";
-import { formatTimeframeLabel, getCurrentTimeframe } from "@/lib/timeframe";
 import { getFontEmbedCSS, toBlob } from "html-to-image";
-import { OFFSCREEN_CSS, SHARE_RATIO } from "./share-constants";
 
 const BLANK =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -14,7 +11,7 @@ const fonts = (node: HTMLElement) =>
 export const warmShare = () => void fonts(document.body);
 
 // Wait for the <img> elements in `el` to exist and finish loading.
-async function loadImages(el: HTMLElement) {
+export async function loadImages(el: HTMLElement) {
   try {
     await document.fonts?.ready;
   } catch {
@@ -31,7 +28,7 @@ async function loadImages(el: HTMLElement) {
   }
 }
 
-async function snapshot(
+export async function snapshot(
   node: HTMLElement,
   style?: Partial<CSSStyleDeclaration>
 ): Promise<Blob> {
@@ -64,101 +61,6 @@ export async function renderElement(
     margin: "0",
     ...(opts.flat ? { borderRadius: "0" } : {}),
   });
-}
-
-const h = (tag: string, css: string, text?: string) => {
-  const e = document.createElement(tag);
-  e.style.cssText = css;
-  if (text) e.textContent = text;
-  return e;
-};
-
-// Portrait posters on the page, in order, without repeats.
-function posterUrls(el: HTMLElement): string[] {
-  const urls = [...el.querySelectorAll("img")]
-    .filter((img) => {
-      const ratio = img.naturalHeight / (img.naturalWidth || 1);
-      return (
-        img.complete &&
-        img.naturalWidth > 0 &&
-        img.clientWidth >= 48 &&
-        ratio > 1.2 &&
-        ratio < 1.8
-      );
-    })
-    .map((img) => img.currentSrc || img.src);
-  return [...new Set(urls)];
-}
-
-// Pages without a card of their own, one screen: a wall of the page's posters under its title,
-// or the top of the page cropped to the same shape.
-export async function renderPage(
-  el: HTMLElement,
-  backgroundColor: string
-): Promise<Blob> {
-  await loadImages(el);
-  const width = Math.min(440, Math.max(320, Math.round(el.clientWidth)));
-  const height = Math.round(width * SHARE_RATIO);
-
-  const holder = h("div", OFFSCREEN_CSS);
-  const card = h(
-    "div",
-    `position:relative;box-sizing:border-box;overflow:hidden;width:${width}px;height:${height}px;padding:16px;background:${backgroundColor};color:white;font-family:inherit;`
-  );
-  holder.appendChild(card);
-
-  const found = posterUrls(el);
-  const cols = found.length >= 10 ? 4 : 3; // fewer posters get larger tiles
-  const posters = found.slice(0, cols === 4 ? 16 : 9);
-  if (posters.length >= 4) {
-    card.style.cssText += "padding:24px;display:flex;flex-direction:column;";
-    card.appendChild(
-      h(
-        "div",
-        "font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.85;",
-        "Jellyfin Wrapped"
-      )
-    );
-    card.appendChild(
-      h(
-        "div",
-        "font-size:28px;font-weight:800;line-height:1.15;margin:4px 0 16px;",
-        el.querySelector("h1")?.textContent ?? ""
-      )
-    );
-    const grid = h(
-      "div",
-      `display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px;`
-    );
-    for (const src of posters) {
-      const img = document.createElement("img");
-      img.src = src;
-      img.style.cssText =
-        "display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;";
-      grid.appendChild(img);
-    }
-    card.appendChild(grid);
-    const footer = [formatTimeframeLabel(getCurrentTimeframe()), getWatermark()]
-      .filter(Boolean)
-      .join(" · ");
-    card.appendChild(
-      h("div", "margin-top:auto;font-size:12px;opacity:.7;", footer)
-    );
-  } else {
-    const clone = el.cloneNode(true) as HTMLElement;
-    clone.style.margin = "0";
-    clone.style.paddingBottom = "0";
-    card.appendChild(clone);
-  }
-
-  // Stay inside the Radix theme: its font and design tokens do not reach <body>.
-  (el.closest(".radix-themes") ?? document.body).appendChild(holder);
-  try {
-    if (posters.length >= 4) await loadImages(card);
-    return await snapshot(card);
-  } finally {
-    holder.remove();
-  }
 }
 
 export const makeFile = (blob: Blob, name: string) =>
