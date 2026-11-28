@@ -1,4 +1,5 @@
 import { getFontEmbedCSS, toBlob } from "html-to-image";
+import { CARD_H, CARD_W } from "./share-constants";
 
 const BLANK =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -58,9 +59,11 @@ export async function loadImages(el: HTMLElement): Promise<void> {
 
 export async function snapshot(
   node: HTMLElement,
-  style?: Partial<CSSStyleDeclaration>
+  style?: Partial<CSSStyleDeclaration>,
+  size?: { width: number; height: number }
 ): Promise<Blob> {
   const options = {
+    ...size,
     pixelRatio: 2,
     cacheBust: false,
     imagePlaceholder: BLANK, // a poster that fails to fetch must not abort the whole image
@@ -85,10 +88,18 @@ export async function renderElement(
   opts: { flat?: boolean } = {}
 ): Promise<Blob> {
   await loadImages(el);
-  return snapshot(el, {
-    margin: "0",
-    ...(opts.flat ? { borderRadius: "0" } : {}),
-  });
+  // Always the card's own size, so a card laid out narrower on a phone still makes a
+  // full-size image.
+  return snapshot(
+    el,
+    {
+      margin: "0",
+      width: `${CARD_W}px`,
+      height: `${CARD_H}px`,
+      ...(opts.flat ? { borderRadius: "0" } : {}),
+    },
+    { width: CARD_W, height: CARD_H }
+  );
 }
 
 export const makeFile = (blob: Blob, name: string) =>

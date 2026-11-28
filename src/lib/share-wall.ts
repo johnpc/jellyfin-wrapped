@@ -17,7 +17,7 @@ export function wallLayout(posters: number): WallLayout {
 }
 
 // The page width the crop lays its copy out at before scaling it down to the image. At the
-// image's own 320-440 px, grids built for a wider screen squeeze to one word per line.
+// image's own 360 px, grids built for a wider screen squeeze to one word per line.
 export const CROP_LAYOUT_WIDTH = 720;
 
 // Scale that fits a copy laid out at `layoutWidth` into an image `width` px wide.
