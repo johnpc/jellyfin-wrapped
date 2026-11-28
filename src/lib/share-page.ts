@@ -1,7 +1,7 @@
 import { getWatermark } from "@/lib/watermark";
 import { formatTimeframeLabel, getCurrentTimeframe } from "@/lib/timeframe";
 import { loadImages, snapshot } from "./share";
-import { OFFSCREEN_CSS, SHARE_RATIO } from "./share-constants";
+import { CARD_H, CARD_W, OFFSCREEN_CSS } from "./share-constants";
 import { CROP_LAYOUT_WIDTH, cropScale, wallLayout } from "./share-wall";
 
 const h = (tag: string, css: string, text?: string) => {
@@ -35,8 +35,9 @@ export async function renderPage(
   backgroundColor: string
 ): Promise<Blob> {
   await loadImages(el);
-  const width = Math.min(440, Math.max(320, Math.round(el.clientWidth)));
-  const height = Math.round(width * SHARE_RATIO);
+  // The same size as every card, so every share image is 720x1280 whatever the screen.
+  const width = CARD_W;
+  const height = CARD_H;
 
   const holder = h("div", OFFSCREEN_CSS);
   const card = h(

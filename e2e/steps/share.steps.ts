@@ -61,3 +61,17 @@ Then("no word in the image is broken across lines", async ({ page }) => {
   expect(captures.length).toBeGreaterThan(0);
   expect(captures.flatMap((c) => c.broken)).toEqual([]);
 });
+
+Then(
+  "the share image is {int} by {int} pixels",
+  async ({ page }, width: number, height: number) => {
+    const img = page.getByRole("dialog").getByRole("img", { name: /Preview/ });
+    await expect
+      .poll(() =>
+        img.evaluate((el: HTMLImageElement) =>
+          el.complete ? `${el.naturalWidth}x${el.naturalHeight}` : ""
+        )
+      )
+      .toBe(`${width}x${height}`);
+  }
+);

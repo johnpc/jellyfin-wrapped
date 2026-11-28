@@ -7,8 +7,8 @@ type Recorder = Window & { __shareCaptures?: ShareCapture[] };
 
 /**
  * Watch for the element the share image is drawn from (`data-share-capture`) and record its
- * source, its text and every word the layout split across two lines. It is measured as soon
- * as it is added, before the capture removes it again.
+ * source, its text and every word the layout split across two lines. It is measured the
+ * moment it is tagged, before the capture removes it or its tag again.
  */
 export async function recordShareCaptures(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -34,20 +34,36 @@ export async function recordShareCaptures(page: Page): Promise<void> {
       }
       return broken;
     };
+    const record = (el: Element): void => {
+      captures.push({
+        source: el.getAttribute("data-share-capture") ?? "",
+        text: el.textContent ?? "",
+        broken: brokenWords(el),
+      });
+    };
+    // A capture source is either added already tagged (wall, page) or tagged in place (card).
     new MutationObserver((mutations) => {
-      for (const added of mutations.flatMap((m) => [...m.addedNodes])) {
-        if (!(added instanceof Element)) continue;
-        const found = added.matches("[data-share-capture]")
-          ? [added]
-          : [...added.querySelectorAll("[data-share-capture]")];
-        for (const el of found)
-          captures.push({
-            source: el.getAttribute("data-share-capture") ?? "",
-            text: el.textContent ?? "",
-            broken: brokenWords(el),
-          });
+      for (const m of mutations) {
+        if (m.type === "attributes") {
+          if (
+            m.target instanceof Element &&
+            m.target.hasAttribute(m.attributeName ?? "")
+          )
+            record(m.target);
+          continue;
+        }
+        for (const added of m.addedNodes) {
+          if (!(added instanceof Element)) continue;
+          if (added.matches("[data-share-capture]")) record(added);
+          added.querySelectorAll("[data-share-capture]").forEach(record);
+        }
       }
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-share-capture"],
+    });
   });
 }
 

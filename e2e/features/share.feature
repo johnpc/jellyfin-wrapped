@@ -40,3 +40,9 @@ Feature: Share a page as an image
   Scenario: The loading screen has nothing to share
     When I open the "/loading" page
     Then there is no Share button
+
+  @phone
+  Scenario: The summary image is full size on a phone
+    When I open the "/summary" page
+    And I tap the Share button
+    Then the share image is 720 by 1280 pixels
