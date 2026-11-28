@@ -1,7 +1,6 @@
 import EmptyState from "../EmptyState";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import { useErrorBoundary } from "react-error-boundary";
 import { useShows } from "@/hooks/queries/useShows";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
@@ -9,22 +8,28 @@ import { Subtitle, Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import { SimpleItemDto } from "@/lib/queries";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/new-this-year";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
 export default function OldestShowPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: shows, isLoading, error } = useShows();
+  const query = useShows();
+  const view = usePageView(query);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
+        backgroundColor="var(--lime-8)"
+      />
+    );
+  if (view.kind === "empty")
+    return (
+      <EmptyState title="No Show History" backgroundColor="var(--lime-8)" />
+    );
+  const shows = view.data;
 
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  const sortedShows = [...(shows ?? [])].sort(
+  const sortedShows = [...shows].sort(
     (a: { item: SimpleItemDto }, b: { item: SimpleItemDto }) => {
       const aDate = new Date(a.item.date ?? new Date());
       const bDate = new Date(b.item.date ?? new Date());
@@ -34,23 +39,8 @@ export default function OldestShowPage() {
 
   const show = sortedShows[0];
 
-  if (!show) {
-    return (
-      <EmptyState
-        title="No Show History"
-        backgroundColor="var(--lime-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/oldest-movie"
-      />
-    );
-  }
-
   return (
-    <PageContainer
-      backgroundColor="var(--lime-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/oldest-movie"
-    >
+    <PageContainer backgroundColor="var(--lime-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

@@ -2,46 +2,35 @@ import EmptyState from "../EmptyState";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { useErrorBoundary } from "react-error-boundary";
 import { useFirstWatched } from "@/hooks/queries/useFirstWatched";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
 import { Subtitle, Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/movies";
-const PREVIOUS_PAGE = "/TopTen";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
 export default function FirstWatchedPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: first, isLoading, error } = useFirstWatched();
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  if (!first) {
+  const query = useFirstWatched();
+  const view = usePageView(query);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
     return (
-      <EmptyState
-        title="Nothing Watched Yet"
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
         backgroundColor="var(--mint-8)"
-        nextPage={NEXT_PAGE}
-        previousPage={PREVIOUS_PAGE}
       />
     );
-  }
+  if (view.kind === "empty")
+    return (
+      <EmptyState title="Nothing Watched Yet" backgroundColor="var(--mint-8)" />
+    );
+  const first = view.data;
 
   return (
-    <PageContainer
-      backgroundColor="var(--mint-8)"
-      nextPage={NEXT_PAGE}
-      previousPage={PREVIOUS_PAGE}
-    >
+    <PageContainer backgroundColor="var(--mint-8)">
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

@@ -138,7 +138,7 @@ export const getMonthlyShowStats = async (): Promise<
     }
 
     return {
-      month: new Date(month + "-01"),
+      month: new Date(month + "-01T00:00:00"),
       topShow: {
         item: topShow,
         watchTimeMinutes: maxDuration / 60,

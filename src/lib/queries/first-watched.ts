@@ -1,4 +1,3 @@
-import { getCachedHiddenIds } from "../cache";
 import {
   getCurrentUserId,
   getStartDate,
@@ -49,7 +48,6 @@ LIMIT ${CANDIDATES}
   const typeIndex = data.colums.findIndex((i: string) => i == "ItemType");
   const dateIndex = data.colums.findIndex((i: string) => i == "DateCreated");
 
-  const hiddenIds = getCachedHiddenIds();
   const ids = data.results.map((row: string[]) => row[itemIdIndex]);
   const items = await getItemDtosByIds(ids.filter((id) => !!id));
 
@@ -69,7 +67,7 @@ LIMIT ${CANDIDATES}
     const [series] = await getItemDtosByIds(
       season?.parentId ? [season.parentId] : []
     );
-    if (!series || hiddenIds.includes(series.id ?? "")) continue;
+    if (!series) continue;
     return { kind: "show", item: series, episodeName: played.name, watchedAt };
   }
   return null;

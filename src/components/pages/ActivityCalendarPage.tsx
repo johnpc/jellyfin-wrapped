@@ -1,7 +1,7 @@
 import { ResponsiveCalendar } from "@nivo/calendar";
+import EmptyState from "../EmptyState";
 import { Card } from "@/components/ui/card";
 import { Container } from "@radix-ui/themes";
-import { useErrorBoundary } from "react-error-boundary";
 import { subYears, format } from "date-fns";
 import { Title } from "../ui/styled";
 import { motion } from "framer-motion";
@@ -9,34 +9,39 @@ import { useCalendar } from "@/hooks/queries/useCalendar";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
 export default function ActivityCalendarPage() {
-  const { showBoundary } = useErrorBoundary();
   const isMobile = useIsMobile();
-  const { data, isLoading, error } = useCalendar();
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner backgroundColor="var(--gray-8)" />;
-  }
+  const query = useCalendar();
+  const view = usePageView(query);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
+        backgroundColor="var(--indigo-8)"
+      />
+    );
+  if (view.kind === "empty")
+    return (
+      <EmptyState
+        title="No Viewing Activity"
+        backgroundColor="var(--indigo-8)"
+      />
+    );
+  const data = view.data;
 
   const fromDate = format(subYears(new Date(), 1), "yyyy-MM-dd");
   const toDate = format(new Date(), "yyyy-MM-dd");
 
   return (
-    <PageContainer
-      backgroundColor="var(--indigo-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/device-stats"
-    >
+    <PageContainer backgroundColor="var(--indigo-8)">
       <Container size="4" p="4">
         <Card className="p-6">
-          <Title as={motion.h2} className="text-2xl font-bold mb-4">
+          <Title as={motion.h1} className="text-2xl font-bold mb-4">
             Your Viewing Activity
           </Title>
           <p
@@ -50,7 +55,7 @@ export default function ActivityCalendarPage() {
           </p>
           <div style={{ height: isMobile ? "300px" : "500px" }}>
             <ResponsiveCalendar
-              data={data ?? []}
+              data={data}
               from={fromDate}
               to={toDate}
               emptyColor="#eeeeee"

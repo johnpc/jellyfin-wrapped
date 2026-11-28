@@ -2,7 +2,6 @@ import EmptyState from "../EmptyState";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { useErrorBoundary } from "react-error-boundary";
 import { useNewThisYear } from "@/hooks/queries/useNewThisYear";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
@@ -11,9 +10,9 @@ import { itemVariants } from "@/lib/styled-variants";
 import { NewLibraryItem } from "@/lib/queries";
 import { getCurrentTimeframe } from "@/lib/timeframe";
 import PageContainer from "../PageContainer";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
-const NEXT_PAGE = "/holidays";
-const PREVIOUS_PAGE = "/oldest-show";
 const BACKGROUND = "var(--sky-8)";
 // Per section; a busy library can add hundreds of titles in a year.
 const MAX_DISPLAY_ITEMS = 20;
@@ -68,38 +67,31 @@ function AddedSection({
 }
 
 export default function NewThisYearPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: added, isLoading, error } = useNewThisYear();
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  const movies = added?.filter((entry) => entry.kind === "movie") ?? [];
-  const shows = added?.filter((entry) => entry.kind === "show") ?? [];
-
-  if (!movies.length && !shows.length) {
+  const query = useNewThisYear();
+  const view = usePageView(query);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
+    return (
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
+        backgroundColor={BACKGROUND}
+      />
+    );
+  if (view.kind === "empty")
     return (
       <EmptyState
         title="Nothing New in the Library"
         message="No movies or shows were added to Jellyfin in this timeframe."
         backgroundColor={BACKGROUND}
-        nextPage={NEXT_PAGE}
-        previousPage={PREVIOUS_PAGE}
       />
     );
-  }
+  const added = view.data;
+  const movies = added.filter((entry) => entry.kind === "movie");
+  const shows = added.filter((entry) => entry.kind === "show");
 
   return (
-    <PageContainer
-      backgroundColor={BACKGROUND}
-      nextPage={NEXT_PAGE}
-      previousPage={PREVIOUS_PAGE}
-    >
+    <PageContainer backgroundColor={BACKGROUND}>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

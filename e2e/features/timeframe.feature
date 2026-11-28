@@ -1,0 +1,24 @@
+@timeframe
+Feature: Choosing a timeframe
+  One selected window drives every page. Both selectors show it, and it
+  survives a reload in this tab.
+
+  Background:
+    Given I am signed in as "john"
+    And I open the "/movies" page
+
+  Scenario: Switching to last month re-runs the page for that window
+    Then the page heading contains "You Watched 14 Movies"
+    When I open the side navigation
+    And I choose the "Last Month" timeframe
+    Then the timeframe selector shows "Last Month"
+    And the page heading contains "You Watched 2 Movies"
+    When I reload the page
+    Then the timeframe selector in the side navigation shows "Last Month"
+    And the page heading contains "You Watched 2 Movies"
+
+  Scenario: Switching back restores the full window without reloading data
+    When I open the side navigation
+    And I choose the "Last Month" timeframe
+    And I choose the "Last 12 Months" timeframe
+    Then the page heading contains "You Watched 14 Movies"

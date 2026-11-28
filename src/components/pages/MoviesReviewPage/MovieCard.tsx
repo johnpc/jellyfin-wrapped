@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { Avatar } from "@radix-ui/themes";
 import { formatDuration } from "@/lib/utils";
-import { getImageUrlById, SimpleItemDto } from "@/lib/queries";
+import { SimpleItemDto } from "@/lib/queries";
+import { useItemImageUrl } from "@/hooks/useItemImageUrl";
 import { Trash2 } from "lucide-react";
 
 interface MovieCardProps {
@@ -19,19 +19,7 @@ export function MovieCard({
   playCount,
   onHide,
 }: MovieCardProps) {
-  const [imageUrl, setImageUrl] = useState<string>();
-  useEffect(() => {
-    const fetchImageUrl = async () => {
-      try {
-        const url = await getImageUrlById(item.imageId ?? item.id ?? "");
-        setImageUrl(url);
-      } catch (error) {
-        console.error("Failed to fetch image URL:", error);
-      }
-    };
-
-    void fetchImageUrl();
-  }, [item]);
+  const imageUrl = useItemImageUrl(item.imageId ?? item.id);
 
   return (
     <div className="bg-card rounded-lg shadow-lg overflow-hidden">

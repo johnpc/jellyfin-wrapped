@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/quality.sh --fast
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+
+  acceptance:
+    name: Acceptance (${{ matrix.feature }})
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # One entry per e2e/features/<name>.feature. Every scenario runs against the
+        # hermetic fake Jellyfin in e2e/fixtures/fake-jellyfin; no real server is involved.
+        feature: [sign-in, story, navigation, timeframe, hidden, music, empty]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix server
+      # apt mirrors occasionally fail mid-install; retry the install, never the tests.
+      - name: Install Chromium
+        run: for i in 1 2 3; do npx playwright install --with-deps chromium && break || sleep 20; done
+      - run: npm run build
+      - run: npm run build --prefix server
+      - name: Run Gherkin acceptance (@${{ matrix.feature }})
+        run: npx bddgen && npx playwright test --grep "@${{ matrix.feature }}"
+        env:
+          CI: "true"
+      - name: Upload traces and videos on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.feature }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore

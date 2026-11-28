@@ -1,6 +1,6 @@
 import { getUserLibraryApi, getItemsApi } from "@jellyfin/sdk/lib/utils/api";
 import { getAuthenticatedJellyfinApi } from "../jellyfin-api";
-import { getCacheValue, setCacheValue, getCachedHiddenIds } from "../cache";
+import { getCacheValue, setCacheValue } from "../cache";
 import { getCurrentUserId, toReleaseYear } from "./utils";
 import { SimpleItemDto } from "./types";
 import { BaseItemDto } from "@jellyfin/sdk/lib/generated-client";
@@ -22,12 +22,11 @@ const pickImageId = (item: BaseItemDto): string | undefined => {
 export const getItemDtosByIds = async (
   ids: string[]
 ): Promise<SimpleItemDto[]> => {
-  const hiddenIds = getCachedHiddenIds();
   const authenticatedApi = await getAuthenticatedJellyfinApi();
   const userId = await getCurrentUserId();
   const itemsApi = getUserLibraryApi(authenticatedApi);
 
-  const filteredIds = ids.filter((id: string) => !hiddenIds.includes(id));
+  const filteredIds = ids.filter((id: string) => !!id);
 
   // Check cache first
   const cachedItems: SimpleItemDto[] = [];

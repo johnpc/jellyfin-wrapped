@@ -78,25 +78,47 @@ VITE_JELLYFIN_API_KEY=your-admin-api-key-here
 
 This project is built with:
 
-- React 18
-- TypeScript
-- Vite
-- Radix UI
-- TailwindCSS
-- React Router
+- React 19 + TypeScript (strict)
+- Vite, TanStack Query, React Router
+- Radix UI Themes, stitches, Tailwind v4
+- Explicit state machines (`src/state/`, catalogued in `docs/state-machines.md`)
+
+See [AGENTS.md](AGENTS.md) for the working agreement: architecture rules, quality gates
+and the testing philosophy.
 
 ### Local Development
 
 ```bash
-# Clone the repository
 git clone https://github.com/johnpc/jellyfin-wrapped.git
-
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
+npm run dev              # against your own Jellyfin (see Environment Variables)
 ```
+
+To develop with no real server at all, run the repo's fake Jellyfin and the backend:
+
+```bash
+npm run fixtures:serve                                   # fake Jellyfin on 127.0.0.1:8196
+(cd server && npm install && npm run build && \
+  JELLYFIN_SERVER_URL=http://127.0.0.1:8196 JELLYFIN_API_KEY=fake-admin-key PORT=3100 npm start)
+VITE_JELLYFIN_SERVER_URL=http://127.0.0.1:8196 WRAPPED_SERVER_URL=http://127.0.0.1:3100 npm run dev
+# sign in as john / wrapped (full year of data) or casey / wrapped (nothing watched)
+```
+
+### Testing
+
+```bash
+npm test                 # unit tests for the state machines (vitest)
+npm run e2e              # Gherkin acceptance suite on the production build (Playwright)
+npm run quality          # every gate CI runs: typecheck, lint, format, tests, catalog, build, e2e
+```
+
+- **CI never touches a real Jellyfin server.** The acceptance suite runs the real app and
+  the real backend against `e2e/fixtures/fake-jellyfin/`, a deterministic stand-in with its
+  own small catalog, so it needs no credentials and no library content.
+- **There is no such thing as a flaky test.** Every scenario runs exactly once with
+  `retries: 0`. A test that passes sometimes has a race (wait on a real condition, never a
+  sleep) or a real bug; either gets fixed. Never add retries, skips, quarantine lists or
+  `continue-on-error` to make CI green.
 
 ## Building for Production
 

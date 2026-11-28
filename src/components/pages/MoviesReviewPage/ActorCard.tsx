@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import { Avatar } from "@radix-ui/themes";
-import { getImageUrlById, SimpleItemDto } from "@/lib/queries";
+import { SimpleItemDto } from "@/lib/queries";
+import { useItemImageUrl } from "@/hooks/useItemImageUrl";
 import { BaseItemPerson } from "@jellyfin/sdk/lib/generated-client";
 
 interface ActorCardProps {
@@ -18,19 +18,7 @@ export function ActorCard({
   seenInMovies,
   seenInShows,
 }: ActorCardProps) {
-  const [imageUrl, setImageUrl] = useState<string>();
-  useEffect(() => {
-    const fetchImageUrl = async () => {
-      try {
-        const url = await getImageUrlById(details.Id ?? "");
-        setImageUrl(url);
-      } catch (error) {
-        console.error("Failed to fetch image URL:", error);
-      }
-    };
-
-    void fetchImageUrl();
-  }, [details]);
+  const imageUrl = useItemImageUrl(details.Id);
 
   return (
     <div className="bg-card rounded-lg shadow-lg overflow-hidden">
@@ -57,7 +45,7 @@ export function ActorCard({
             </p>
             <ul>
               {[...seenInMovies, ...seenInShows].map((itemDto) => (
-                <li>{itemDto.name}</li>
+                <li key={itemDto.id ?? itemDto.name}>{itemDto.name}</li>
               ))}
             </ul>
           </>

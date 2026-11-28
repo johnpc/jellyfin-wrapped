@@ -1,0 +1,45 @@
+@sign-in
+Feature: Signing in to a Jellyfin server
+  The sign-in form explains what went wrong and the session survives reloads,
+  while a revoked token sends the user back to the form with a reason.
+
+  Scenario: A wrong password is explained on the form
+    Given I open the sign-in page
+    When I sign in as "john" with password "nope"
+    Then the form shows the error "Incorrect username or password."
+    And no browser alert was shown
+    And I am still on the sign-in page
+
+  Scenario: An unreachable server is explained on the form
+    Given the Jellyfin server is unreachable
+    And I open the sign-in page
+    When I sign in as "john" with password "wrapped"
+    Then the form shows the error "Could not reach the server. Check the URL."
+
+  Scenario: Signing in loads every page up front and opens the Top 10
+    Given I open the sign-in page
+    When I sign in as "john" with password "wrapped"
+    Then I see the loading screen finish
+    And I am on the "/TopTen" page
+    And the page heading contains "Your Top 10"
+
+  Scenario: The session survives a reload
+    Given I am signed in as "john"
+    When I open the "/movies" page
+    And I reload the page
+    Then the page heading contains "You Watched 14 Movies"
+
+  Scenario: A revoked token sends me back to sign in with a reason
+    Given I am signed in as "john"
+    And my stored token has been revoked
+    When I open the "/movies" page
+    Then I am on the "/configure" page
+    And the form shows the status "Your session expired. Sign in again to continue."
+
+  Scenario: Signing out forgets the token
+    Given I am signed in as "john"
+    And I open the "/TopTen" page
+    When I open the side navigation
+    And I click "Sign out"
+    Then I am on the "/configure" page
+    And no session token is stored

@@ -1,36 +1,12 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { styled } from "@stitches/react";
 import { motion } from "framer-motion";
-import {
-  generateTimeframeOptions,
-  TimeframeOption,
-  getCurrentTimeframe,
-  setCurrentTimeframe,
-  formatTimeframeDescription,
-} from "../lib/timeframe";
+import { useTimeframe } from "@/features/timeframe/useTimeframe";
 
-interface TimeframeSelectorProps {
-  onTimeframeChange?: (timeframe: TimeframeOption) => void;
-}
-
-const TimeframeSelector: React.FC<TimeframeSelectorProps> = ({
-  onTimeframeChange,
-}) => {
-  const [timeframes] = useState<TimeframeOption[]>(generateTimeframeOptions());
-  const [selectedTimeframe, setSelectedTimeframe] = useState<TimeframeOption>(
-    getCurrentTimeframe()
-  );
+/** Picks the review window. Both copies (splash, side nav) share the Timeframe machine. */
+const TimeframeSelector = () => {
+  const { selected, options, select } = useTimeframe();
   const [isOpen, setIsOpen] = useState(false);
-
-  const handleTimeframeSelect = (timeframe: TimeframeOption) => {
-    setSelectedTimeframe(timeframe);
-    setCurrentTimeframe(timeframe);
-    setIsOpen(false);
-
-    if (onTimeframeChange) {
-      onTimeframeChange(timeframe);
-    }
-  };
 
   useEffect(() => {
     // Close dropdown when clicking outside
@@ -48,32 +24,40 @@ const TimeframeSelector: React.FC<TimeframeSelectorProps> = ({
   }, []);
 
   return (
-    <SelectorContainer className="timeframe-selector">
-      <CurrentSelection onClick={() => setIsOpen(!isOpen)}>
-        <span>{selectedTimeframe.name}</span>
-        <TimeframeDescription>
-          {formatTimeframeDescription(selectedTimeframe)}
-        </TimeframeDescription>
+    <SelectorContainer className="timeframe-selector" data-testid="timeframe">
+      <CurrentSelection
+        role="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <span>{selected.name}</span>
+        <TimeframeDescription>{selected.description}</TimeframeDescription>
         <DropdownIcon isOpen={isOpen}>▼</DropdownIcon>
       </CurrentSelection>
 
       {isOpen && (
         <DropdownMenu
           as={motion.div}
+          role="listbox"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.2 }}
         >
-          {timeframes.map((timeframe) => (
+          {options.map((timeframe) => (
             <DropdownItem
               key={timeframe.id}
-              isSelected={timeframe.id === selectedTimeframe.id}
-              onClick={() => handleTimeframeSelect(timeframe)}
+              role="option"
+              aria-selected={timeframe.id === selected.id}
+              isSelected={timeframe.id === selected.id}
+              onClick={() => {
+                select(timeframe.id);
+                setIsOpen(false);
+              }}
             >
               <span>{timeframe.name}</span>
               <TimeframeDescription>
-                {formatTimeframeDescription(timeframe)}
+                {timeframe.description}
               </TimeframeDescription>
             </DropdownItem>
           ))}

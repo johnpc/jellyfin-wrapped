@@ -1,7 +1,6 @@
 import EmptyState from "../EmptyState";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
-import { useErrorBoundary } from "react-error-boundary";
 import * as d3 from "d3";
 import { Title } from "../ui/styled";
 import { itemVariants } from "@/lib/styled-variants";
@@ -10,8 +9,8 @@ import { useContainerWidth } from "@/hooks/useContainerWidth";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { PieChart } from "../charts/PieChart";
 import PageContainer from "../PageContainer";
-
-const NEXT_PAGE = "/punch-card";
+import { usePageView } from "@/hooks/usePageView";
+import ErrorState from "../ErrorState";
 
 const CHART_COLORS = {
   devices: d3.schemeSet3,
@@ -20,28 +19,23 @@ const CHART_COLORS = {
 };
 
 export default function DeviceStatsPage() {
-  const { showBoundary } = useErrorBoundary();
-  const { data: deviceStats, isLoading, error } = useDeviceStats();
+  const query = useDeviceStats();
   const [containerRef, containerWidth] = useContainerWidth();
-
-  if (error) {
-    showBoundary(error);
-  }
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
-
-  if (!deviceStats) {
+  const view = usePageView(query, (stats) => stats.deviceUsage.length === 0);
+  if (view.kind === "loading") return <LoadingSpinner />;
+  if (view.kind === "error")
     return (
-      <EmptyState
-        title="No Device Stats"
+      <ErrorState
+        error={view.error}
+        onRetry={() => void query.refetch()}
         backgroundColor="var(--violet-8)"
-        nextPage={NEXT_PAGE}
-        previousPage="/unfinished-shows"
       />
     );
-  }
+  if (view.kind === "empty")
+    return (
+      <EmptyState title="No Device Stats" backgroundColor="var(--violet-8)" />
+    );
+  const deviceStats = view.data;
 
   const deviceData = deviceStats.deviceUsage.map(
     (d: { deviceName: string; minutes: number }) => ({
@@ -65,11 +59,7 @@ export default function DeviceStatsPage() {
   );
 
   return (
-    <PageContainer
-      backgroundColor="var(--violet-8)"
-      nextPage={NEXT_PAGE}
-      previousPage="/unfinished-shows"
-    >
+    <PageContainer backgroundColor="var(--violet-8)">
       <Container size="4" p="4" ref={containerRef}>
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

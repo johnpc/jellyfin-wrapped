@@ -1,16 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { listMovies, SimpleItemDto } from "@/lib/queries";
-import { getCachedHiddenIds } from "@/lib/cache";
+import { useTimeframeKey } from "@/features/timeframe/useTimeframe";
+import { listMovies } from "@/lib/queries";
 
 export function useMovies() {
-  return useQuery({
-    queryKey: ["movies"],
-    queryFn: async (): Promise<SimpleItemDto[]> => {
-      const movies = await listMovies();
-      const hiddenIds = getCachedHiddenIds();
-      return movies.filter(
-        (movie: SimpleItemDto) => !hiddenIds.includes(movie.id ?? "")
-      );
-    },
-  });
+  const timeframe = useTimeframeKey();
+  return useQuery({ queryKey: ["movies", timeframe], queryFn: listMovies });
 }

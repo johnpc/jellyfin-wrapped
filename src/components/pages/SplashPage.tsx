@@ -3,7 +3,6 @@ import BlinkingStars from "../BlinkingStars";
 import { useNavigate } from "react-router-dom";
 import { Container, StyledButton } from "../ui/styled";
 import TimeframeSelector from "../TimeframeSelector";
-import { TimeframeOption } from "../../lib/timeframe";
 import type { Variants } from "framer-motion";
 
 const NEXT_PAGE = "/configure";
@@ -44,10 +43,6 @@ const SplashPage = () => {
     },
   };
 
-  const handleTimeframeChange = (timeframe: TimeframeOption) => {
-    console.log(`Timeframe changed to: ${timeframe.name}`);
-  };
-
   return (
     <Container>
       <motion.div
@@ -86,7 +81,7 @@ const SplashPage = () => {
         </motion.p>
 
         <motion.div variants={itemVariants}>
-          <TimeframeSelector onTimeframeChange={handleTimeframeChange} />
+          <TimeframeSelector />
         </motion.div>
 
         <motion.ul
