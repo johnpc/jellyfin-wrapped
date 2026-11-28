@@ -2,7 +2,6 @@ import { getFontEmbedCSS, toBlob } from "html-to-image";
 
 const BLANK =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Embedding web fonts means fetching and encoding every font file. Do it once and reuse it.
 let fontCss: Promise<string> | undefined;
@@ -10,21 +9,50 @@ const fonts = (node: HTMLElement) =>
   (fontCss ??= getFontEmbedCSS(node).catch(() => ""));
 export const warmShare = () => void fonts(document.body);
 
-// Wait for the <img> elements in `el` to exist and finish loading.
-export async function loadImages(el: HTMLElement) {
+// Longest a share waits for its images; a poster that never loads is drawn as a blank.
+export const IMAGE_WAIT_MS = 8000;
+
+const nextFrame = (): Promise<void> =>
+  new Promise((resolve) => requestAnimationFrame(() => resolve()));
+
+// Resolves once the image is decoded or has failed; a broken image must not block the share.
+const settle = (img: HTMLImageElement): Promise<void> =>
+  img.complete && img.naturalWidth > 0
+    ? Promise.resolve()
+    : img.decode().catch(() => undefined);
+
+// Resolves when `work` does or after `ms`, whichever is first, and leaves no timer behind.
+const withDeadline = async (
+  work: Promise<unknown>,
+  ms: number
+): Promise<void> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      work,
+      new Promise<void>((resolve) => (timer = setTimeout(resolve, ms))),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+// Wait for the fonts, then for every <img> in `el` to decode. Images that appear while
+// waiting (a card still rendering its data) are waited for too, up to IMAGE_WAIT_MS.
+export async function loadImages(el: HTMLElement): Promise<void> {
   try {
     await document.fonts?.ready;
   } catch {
     // fonts are best effort
   }
-  let last = -1;
-  let stable = 0;
-  for (let i = 0; i < 80 && stable < 3; i++) {
-    await sleep(100);
+  const deadline = Date.now() + IMAGE_WAIT_MS;
+  let seen = -1;
+  while (Date.now() < deadline) {
     const imgs = [...el.querySelectorAll("img")];
-    const done = imgs.every((img) => img.complete);
-    stable = imgs.length === last && done ? stable + 1 : 0;
-    last = imgs.length;
+    if (imgs.length === seen) return;
+    seen = imgs.length;
+    await withDeadline(Promise.all(imgs.map(settle)), deadline - Date.now());
+    await nextFrame();
   }
 }
 
