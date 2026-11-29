@@ -1,0 +1,181 @@
+import { expect, type Page } from "@playwright/test";
+import { Then } from "./fixtures";
+
+/** Resolves once the page is scrolled to the top and its heading has stopped moving. */
+const settled = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let last = "";
+        let still = 0;
+        const tick = () => {
+          const box = document.querySelector("h1")?.getBoundingClientRect();
+          const now = `${window.scrollY}:${box?.x}:${box?.y}:${box?.width}`;
+          still = now === last && window.scrollY === 0 ? still + 1 : 0;
+          last = now;
+          if (still >= 30) resolve();
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      })
+  );
+
+/** Text on the page that the floating menu button sits on top of. */
+const textUnderMenu = (page: Page) =>
+  page.evaluate(() => {
+    const menu = document.querySelector('button[aria-label="Menu"]')!;
+    const button = menu.getBoundingClientRect();
+    const skip =
+      'button[aria-label="Menu"], [data-testid="side-nav"], [data-testid="story-nav"], [aria-hidden]';
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT
+    );
+    const covered: string[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent?.trim();
+      const parent = node.parentElement;
+      if (!text || !parent || parent.closest(skip)) continue;
+      // Screen-reader-only text is clipped to a pixel.
+      if (parent.getBoundingClientRect().width <= 1) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const hit = [...range.getClientRects()].some(
+        (r) =>
+          r.width > 1 &&
+          r.height > 1 &&
+          r.left < button.right &&
+          r.right > button.left &&
+          r.top < button.bottom &&
+          r.bottom > button.top
+      );
+      if (hit) covered.push(text);
+    }
+    return covered;
+  });
+
+Then("the menu button covers no text on any story page", async ({ page }) => {
+  await page.goto("/TopTen");
+  const next = page
+    .getByTestId("story-nav")
+    .getByRole("button", { name: "Next", exact: true });
+  const problems: string[] = [];
+  for (;;) {
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await settled(page);
+    const path = new URL(page.url()).pathname;
+    for (const text of await textUnderMenu(page)) {
+      problems.push(`${path}: "${text}"`);
+    }
+    if ((await next.count()) === 0) break;
+    await next.click();
+    await expect(page).not.toHaveURL(new RegExp(`${path}$`));
+  }
+  await expect(page).toHaveURL(/\/summary$/);
+  expect(problems).toEqual([]);
+});
+
+/**
+ * WCAG contrast of each element's text against the backgrounds behind it. A canvas
+ * does the colour maths, so any CSS colour syntax and transparency work.
+ */
+const contrasts = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((elements) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext("2d", { willReadFrequently: true })!;
+    const paint = (color: string) => {
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+    };
+    const luminance = () => {
+      const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => {
+        const c = v / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    return elements.map((element) => {
+      const behind: string[] = [];
+      for (let e: Element | null = element; e; e = e.parentElement) {
+        behind.unshift(getComputedStyle(e).backgroundColor);
+      }
+      paint("white");
+      behind.forEach(paint);
+      const background = luminance();
+      const style = getComputedStyle(element);
+      paint(element instanceof SVGElement ? style.fill : style.color);
+      const [low, high] = [background, luminance()].sort((a, b) => a - b);
+      return {
+        text: element.textContent ?? "",
+        ratio: Math.round(((high + 0.05) / (low + 0.05)) * 100) / 100,
+      };
+    });
+  });
+
+Then(
+  "the calendar subtitle and labels stand out from their card",
+  async ({ page }) => {
+    await expect(
+      page.locator("svg text").filter({ hasText: "Jan" }).first()
+    ).toBeVisible();
+    const found = [
+      ...(await contrasts(page, "h1 + p")),
+      ...(await contrasts(page, "svg text")),
+    ];
+    // The subtitle, twelve month names and at least one year.
+    expect(found.length).toBeGreaterThanOrEqual(14);
+    expect(found.filter((f) => f.ratio < 4.5)).toEqual([]);
+  }
+);
+
+Then("a busy day's tooltip can be read", async ({ page }) => {
+  await expect(
+    page.locator("svg text").filter({ hasText: "Jan" }).first()
+  ).toBeVisible();
+  // The first day with any plays: its square has one of the activity colours.
+  const day = await page.locator("svg rect").evaluateAll((rects) => {
+    const activity = [
+      "rgb(97, 205, 187)",
+      "rgb(151, 227, 213)",
+      "rgb(232, 193, 160)",
+      "rgb(244, 117, 96)",
+    ];
+    const busy = rects.find((r) => activity.includes(getComputedStyle(r).fill));
+    busy?.scrollIntoView({ block: "center" });
+    const box = busy?.getBoundingClientRect();
+    return box && { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  expect(day).toBeDefined();
+  await page.mouse.move(day!.x, day!.y);
+  await expect(page.locator("strong")).toBeVisible();
+  const [value] = await contrasts(page, "strong");
+  expect(value.ratio).toBeGreaterThanOrEqual(4.5);
+});
+
+Then("the calendar month labels keep apart", async ({ page }) => {
+  const months = page
+    .locator("svg text")
+    .filter({ hasText: /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/ });
+  await expect(months.first()).toBeVisible();
+  const gaps = await months.evaluateAll((labels) => {
+    const boxes = labels.map((l) => ({
+      text: l.textContent,
+      box: l.getBoundingClientRect(),
+    }));
+    // Each year has its own row of labels.
+    return boxes.flatMap(({ text, box }) =>
+      boxes
+        .filter((o) => o.box.y === box.y && o.box.x > box.x)
+        .sort((a, b) => a.box.x - b.box.x)
+        .slice(0, 1)
+        .map((next) => ({
+          between: `${text} ${next.text}`,
+          gap: Math.round((next.box.left - box.right) * 10) / 10,
+        }))
+    );
+  });
+  expect(gaps.length).toBeGreaterThanOrEqual(11);
+  // About a space, at the labels' size.
+  expect(gaps.filter((g) => g.gap < 3)).toEqual([]);
+});

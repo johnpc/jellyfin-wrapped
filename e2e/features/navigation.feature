@@ -17,3 +17,7 @@ Feature: Side navigation
   Scenario: The menu is hidden on the splash and sign-in pages
     When I open the "/configure" page
     Then there is no menu button
+
+  @phone
+  Scenario: The menu button never covers page text
+    Then the menu button covers no text on any story page

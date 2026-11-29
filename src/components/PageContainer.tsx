@@ -19,6 +19,9 @@ interface PageContainerProps {
   shareable?: boolean;
 }
 
+// Room for the floating menu button (20px from the top, 40px tall).
+const MENU_CLEARANCE = "3.5rem";
+
 /**
  * Page chrome. Previous/Next come from the page's place in the story, so every
  * page, the side nav and the arrow keys agree on the order.
@@ -53,7 +56,14 @@ const PageContainer = ({
         flexDirection: "column",
       }}
     >
-      <div ref={pageRef} style={{ flex: 1, paddingBottom: "5rem" }}>
+      <div
+        ref={pageRef}
+        style={{
+          flex: 1,
+          paddingTop: position.kind === "inside" ? MENU_CLEARANCE : undefined,
+          paddingBottom: "5rem",
+        }}
+      >
         {children}
       </div>
       {card && (

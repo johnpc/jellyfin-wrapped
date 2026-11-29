@@ -47,13 +47,17 @@ export default function ActivityCalendarPage() {
           <p
             style={{
               fontSize: "1.125rem",
-              color: "var(--gray-11)",
+              color: "rgba(255, 255, 255, 0.9)",
               marginBottom: "1rem",
             }}
           >
             A calendar view of your daily viewing patterns
           </p>
-          <div style={{ height: isMobile ? "300px" : "500px" }}>
+          {/* On narrow screens the calendar spans the card, for room between month labels. */}
+          <div
+            className="-mx-6 sm:mx-0"
+            style={{ height: isMobile ? "300px" : "500px" }}
+          >
             <ResponsiveCalendar
               data={data}
               from={fromDate}
@@ -69,6 +73,11 @@ export default function ActivityCalendarPage() {
               monthBorderColor="#ffffff"
               dayBorderWidth={2}
               dayBorderColor="#ffffff"
+              // White labels on the dark card; the tooltip is a white box.
+              theme={{
+                text: { fill: "#ffffff" },
+                tooltip: { container: { color: "#1c2024" } },
+              }}
             />
           </div>
         </Card>

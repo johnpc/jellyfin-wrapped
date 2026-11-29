@@ -107,6 +107,6 @@ function buildWall(card: HTMLElement, el: HTMLElement, found: string[]) {
 function cropPage(card: HTMLElement, el: HTMLElement, width: number) {
   const scale = cropScale(width, CROP_LAYOUT_WIDTH);
   const clone = el.cloneNode(true) as HTMLElement;
-  clone.style.cssText += `margin:0;padding-bottom:0;box-sizing:border-box;width:${CROP_LAYOUT_WIDTH}px;transform:scale(${scale});transform-origin:top left;`;
+  clone.style.cssText += `margin:0;padding-top:0;padding-bottom:0;box-sizing:border-box;width:${CROP_LAYOUT_WIDTH}px;transform:scale(${scale});transform-origin:top left;`;
   card.appendChild(clone);
 }
