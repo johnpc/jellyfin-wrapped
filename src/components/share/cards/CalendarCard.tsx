@@ -1,21 +1,29 @@
-import { format } from "date-fns";
+import { format, min } from "date-fns";
+import { useTimeframe } from "@/features/timeframe/useTimeframe";
 import { useCalendar } from "@/hooks/queries/useCalendar";
 import type { CardProps } from "../types";
-import { calendarStats } from "../data/calendar";
+import { CALENDAR_WEEKS, calendarStats } from "../data/calendar";
 import { ShareShell } from "../parts/ShareShell";
 import { CalendarGrid } from "../parts/CalendarGrid";
 import { CalendarLegend } from "../parts/CalendarLegend";
 
 export function CalendarCard({ bg }: CardProps) {
   const { data } = useCalendar();
-  const stats = calendarStats(data ?? [], new Date());
+  const { selected } = useTimeframe();
+  // Nothing has been watched after today, so the grid stops there.
+  const stats = calendarStats(
+    data ?? [],
+    selected.startDate,
+    min([selected.endDate, new Date()])
+  );
   if (!stats) return null;
   return (
     <ShareShell
       bg={bg}
       title="Your Viewing Activity"
-      undated
-      subtitle="The last 26 weeks"
+      subtitle={
+        stats.clipped ? `The latest ${CALENDAR_WEEKS} weeks` : "Day by day"
+      }
     >
       <CalendarGrid cells={stats.cells} months={stats.months} />
       <CalendarLegend />

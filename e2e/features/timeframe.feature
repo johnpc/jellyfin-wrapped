@@ -22,3 +22,17 @@ Feature: Choosing a timeframe
     And I choose the "Last Month" timeframe
     And I choose the "Last 12 Months" timeframe
     Then the page heading contains "You Watched 14 Movies"
+
+  Scenario: The activity calendar follows the timeframe
+    When I open the "/punch-card" page
+    And I open the side navigation
+    And I choose the "Last Month" timeframe
+    Then the calendar marks only days from last month
+
+  Scenario: A year without plays has no calendar and no holidays
+    When I open the side navigation
+    And I choose the oldest year
+    And I open the "/punch-card" page
+    Then the page heading contains "No Viewing Activity"
+    When I open the "/holidays" page
+    Then the page heading contains "No Holiday Viewing Data"

@@ -12,7 +12,6 @@ export function HolidayCard({ bg }: CardProps) {
     <ShareShell
       bg={bg}
       center
-      undated
       title="What You Watched on Holidays"
       subtitle="Your viewing on special occasions"
     >

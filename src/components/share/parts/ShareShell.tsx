@@ -9,8 +9,6 @@ type ShareShellProps = {
   title: string;
   subtitle?: string;
   center?: boolean;
-  // For pages that show the same thing whatever timeframe is selected.
-  undated?: boolean;
   children: ReactNode;
 };
 
@@ -20,7 +18,6 @@ export function ShareShell({
   title,
   subtitle,
   center,
-  undated,
   children,
 }: ShareShellProps) {
   const mark = getWatermark();
@@ -50,7 +47,7 @@ export function ShareShell({
           ...ellipsis,
         }}
       >
-        Jellyfin Wrapped{undated ? "" : ` · ${tf.name}`}
+        Jellyfin Wrapped · {tf.name}
       </div>
       <div
         style={{
@@ -91,7 +88,7 @@ export function ShareShell({
           marginTop: 12,
         }}
       >
-        <span>{undated ? "" : formatTimeframeRange(tf)}</span>
+        <span>{formatTimeframeRange(tf)}</span>
         {mark && <span>{mark}</span>}
       </div>
     </div>

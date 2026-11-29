@@ -2,7 +2,8 @@ import { ResponsiveCalendar } from "@nivo/calendar";
 import EmptyState from "../EmptyState";
 import { Card } from "@/components/ui/card";
 import { Container } from "@radix-ui/themes";
-import { subYears, format } from "date-fns";
+import { format } from "date-fns";
+import { useTimeframe } from "@/features/timeframe/useTimeframe";
 import { Title } from "../ui/styled";
 import { motion } from "framer-motion";
 import { useCalendar } from "@/hooks/queries/useCalendar";
@@ -14,6 +15,7 @@ import ErrorState from "../ErrorState";
 
 export default function ActivityCalendarPage() {
   const isMobile = useIsMobile();
+  const { selected } = useTimeframe();
   const query = useCalendar();
   const view = usePageView(query);
   if (view.kind === "loading") return <LoadingSpinner />;
@@ -34,8 +36,8 @@ export default function ActivityCalendarPage() {
     );
   const data = view.data;
 
-  const fromDate = format(subYears(new Date(), 1), "yyyy-MM-dd");
-  const toDate = format(new Date(), "yyyy-MM-dd");
+  const fromDate = format(selected.startDate, "yyyy-MM-dd");
+  const toDate = format(selected.endDate, "yyyy-MM-dd");
 
   return (
     <PageContainer backgroundColor="var(--indigo-8)">

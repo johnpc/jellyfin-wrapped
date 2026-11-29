@@ -99,7 +99,8 @@ export const getCalendarData = async (): Promise<
       COUNT(*) as count
     FROM PlaybackActivity
     WHERE UserId = '${userId}'
-    AND DateCreated > date('now', '-1 year')
+    AND DateCreated > '${formatDateForSql(getStartDate())}'
+    AND DateCreated <= '${formatEndDateForSql(getEndDate())}'
     GROUP BY date(DateCreated)
     ORDER BY day
   `;
