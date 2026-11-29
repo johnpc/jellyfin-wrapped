@@ -3,6 +3,15 @@ import { listMovies } from "./movies";
 import { listShows } from "./shows";
 import { SimpleItemDto } from "./types";
 
+// Jellyfin also credits directors, writers and producers under People.
+const PERFORMING = new Set<string>(["Actor", "GuestStar"]);
+
+/** The title with only the people who performed in it. */
+const performersOnly = (item: SimpleItemDto): SimpleItemDto => ({
+  ...item,
+  people: item.people?.filter((person) => PERFORMING.has(person.Type ?? "")),
+});
+
 export const listFavoriteActors = async (): Promise<
   {
     name: string;
@@ -12,8 +21,11 @@ export const listFavoriteActors = async (): Promise<
     seenInShows: SimpleItemDto[];
   }[]
 > => {
-  const movies = await listMovies();
-  const shows = await listShows();
+  const movies = (await listMovies()).map(performersOnly);
+  const shows = (await listShows()).map((show) => ({
+    ...show,
+    item: performersOnly(show.item),
+  }));
   const people = [
     ...shows.flatMap((show: { item: SimpleItemDto }) => show.item.people),
     movies.flatMap((movie: SimpleItemDto) => movie.people),

@@ -47,6 +47,7 @@ two bulk queries, anything else is a 400 with "only the backend's bulk queries a
 - Shows: Northbound (8/8 watched), Kitchen Table Science (4/8, unfinished), The Lighthouse
   Shift (1/6, added this month). Episode -> "Season n" -> Series parent chain, plays spread
   across all 12 months for Show of the Month. Actors are shared across titles.
+  Movies also credit a director, a writer, a guest star, and an actor who directs.
 - Music: 2 artists, 2 albums (with art), 8 tracks (60 plays; only "Signal Fires" has its own
   art, "Last Transit" has year 0). 2 music videos, 1 TV channel ("Fake News 24"), 1 playlist.
 - New This Year: Quiet Signal, Last Train to Marrow, The Lighthouse Shift (DateCreated = 1st
