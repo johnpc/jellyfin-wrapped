@@ -11,6 +11,7 @@ export function LineChart({
   yLabel,
   lineColor,
   areaColor,
+  formatX,
 }: {
   data: LineChartData[];
   width: number;
@@ -19,6 +20,8 @@ export function LineChart({
   yLabel: string;
   lineColor: string;
   areaColor: string;
+  // Label for a whole-number position on the x axis, such as the date of a day index.
+  formatX?: (x: number) => string;
 }) {
   const ref = useRef<SVGSVGElement>(null);
 
@@ -72,7 +75,17 @@ export function LineChart({
     svg
       .append("g")
       .attr("transform", `translate(0,${innerHeight})`)
-      .call(d3.axisBottom(x))
+      .call(
+        formatX
+          ? d3
+              .axisBottom(x)
+              // Room for a date under each tick.
+              .ticks(Math.max(2, Math.floor(innerWidth / 90)))
+              .tickFormat((value) =>
+                Number.isInteger(Number(value)) ? formatX(Number(value)) : ""
+              )
+          : d3.axisBottom(x)
+      )
       .append("text")
       .attr("x", innerWidth / 2)
       .attr("y", 35)
@@ -90,7 +103,7 @@ export function LineChart({
       .attr("fill", "currentColor")
       .style("text-anchor", "middle")
       .text(yLabel);
-  }, [data, width, height, xLabel, yLabel, lineColor, areaColor]);
+  }, [data, width, height, xLabel, yLabel, lineColor, areaColor, formatX]);
 
   return <svg ref={ref} />;
 }

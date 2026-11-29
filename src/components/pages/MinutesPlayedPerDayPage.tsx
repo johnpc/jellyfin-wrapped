@@ -6,6 +6,8 @@ import { itemVariants } from "@/lib/styled-variants";
 import { useMinutesPlayedPerDay } from "@/hooks/queries/useMinutesPlayedPerDay";
 import { useViewingPatterns } from "@/hooks/queries/useViewingPatterns";
 import { useContainerWidth } from "@/hooks/useContainerWidth";
+import { dayLabelFormat, daysInTimeframe } from "@/lib/days";
+import { format, parseISO } from "date-fns";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { LineChart } from "../charts/LineChart";
 import { BarChart } from "../charts/BarChart";
@@ -50,15 +52,12 @@ export default function MinutesPlayedPerDayPage() {
   const chartWidth = Math.min(containerWidth - 40, 800);
   const chartHeight = 300;
 
-  const sortedData = [...playbackData].sort(
-    (a: { date: string }, b: { date: string }) =>
-      new Date(a.date).getTime() - new Date(b.date).getTime()
-  );
-
-  const activityData = sortedData.map((d: { minutes: number }, i: number) => ({
-    x: i,
-    y: d.minutes,
-  }));
+  // Every day of the timeframe, so the axis is time and quiet days show as zero.
+  const days = daysInTimeframe(playbackData);
+  const dateFormat = dayLabelFormat(days);
+  const activityData = days.map((d, i) => ({ x: i, y: d.minutes }));
+  const dateOfDay = (index: number) =>
+    days[index] ? format(parseISO(days[index].date), dateFormat) : "";
 
   const timeOfDayData = viewingPatterns.timeOfDay.map(
     (d: { hour: number; minutes: number }) => ({
@@ -116,7 +115,8 @@ export default function MinutesPlayedPerDayPage() {
               data={activityData}
               width={chartWidth}
               height={chartHeight}
-              xLabel="Days"
+              xLabel="Date"
+              formatX={dateOfDay}
               yLabel="Minutes"
               lineColor={CHART_COLORS.activity.line}
               areaColor={CHART_COLORS.activity.area}

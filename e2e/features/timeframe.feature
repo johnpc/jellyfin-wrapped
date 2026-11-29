@@ -31,6 +31,13 @@ Feature: Choosing a timeframe
     Then the timeframe selector in the side navigation shows "Last Month"
     And the page heading contains "You Watched 2 Movies"
 
+  Scenario: The daily activity chart is dated across the timeframe
+    When I open the "/minutes-per-day" page
+    Then the daily chart's axis shows months and years
+    When I open the side navigation
+    And I choose the "Last Month" timeframe
+    Then the daily chart's axis runs through last month from its first day
+
   Scenario: Switching back restores the full window without reloading data
     When I open the side navigation
     And I choose the "Last Month" timeframe
