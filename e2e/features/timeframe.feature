@@ -36,3 +36,10 @@ Feature: Choosing a timeframe
     Then the page heading contains "No Viewing Activity"
     When I open the "/holidays" page
     Then the page heading contains "No Holiday Viewing Data"
+
+  @pacific
+  Scenario: A calendar year draws only that year, west of Greenwich
+    When I open the side navigation
+    And I choose last year
+    And I open the "/punch-card" page
+    Then the calendar shows only last year

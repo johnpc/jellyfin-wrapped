@@ -43,7 +43,17 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 900 },
       },
-      grepInvert: /@phone/,
+      grepInvert: /@phone|@pacific/,
+    },
+    {
+      // A fixed zone west of Greenwich, for date handling that only breaks there.
+      name: "pacific",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1280, height: 900 },
+        timezoneId: "America/Los_Angeles",
+      },
+      grep: /@pacific/,
     },
     {
       name: "phone",

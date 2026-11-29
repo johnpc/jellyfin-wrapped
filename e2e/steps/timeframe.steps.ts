@@ -2,6 +2,8 @@ import { expect } from "@playwright/test";
 import { getDaysInMonth, subMonths } from "date-fns";
 import { When, Then } from "./fixtures";
 
+const lastYear = () => String(new Date().getFullYear() - 1);
+
 /** The earliest year on offer. The fake Jellyfin's plays are all more recent. */
 When("I choose the oldest year", async ({ page }) => {
   const selector = page.getByTestId("side-nav").getByTestId("timeframe");
@@ -27,4 +29,22 @@ Then("the calendar marks only days from last month", async ({ page }) => {
   const days = getDaysInMonth(subMonths(new Date(), 1));
   await expect.poll(marked).toBeGreaterThan(0);
   await expect.poll(marked).toBeLessThanOrEqual(days);
+});
+
+/** The whole of last year, which the fake Jellyfin has plays in. */
+When("I choose last year", async ({ page }) => {
+  const selector = page.getByTestId("side-nav").getByTestId("timeframe");
+  await selector.getByRole("button").click();
+  // Its name is the year alone; "Last 12 Months" also mentions it in its dates.
+  await selector
+    .getByRole("option")
+    .filter({ has: page.locator(`span:text-is("${lastYear()}")`) })
+    .click();
+  await expect(selector.locator("span").first()).toHaveText(lastYear());
+});
+
+Then("the calendar shows only last year", async ({ page }) => {
+  const years = page.locator("svg text").filter({ hasText: /^\d{4}$/ });
+  await expect(years.first()).toBeVisible();
+  await expect(years).toHaveText([lastYear()]);
 });
