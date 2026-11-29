@@ -15,7 +15,7 @@ export function ShowOfMonthCard({ bg }: CardProps) {
     <ShareShell
       bg={bg}
       title="Your Top Show Each Month"
-      subtitle="The show you watched most in each month"
+      subtitle="The show you watched most in each whole month"
     >
       {stats.map((s) => (
         <div key={s.month.toISOString()} style={listRow(10, 4)}>

@@ -63,6 +63,7 @@ export default function ShowOfTheMonthPage() {
     return (
       <EmptyState
         title="No Show of the Month Data"
+        message="Only whole months are ranked, and this timeframe has none with a show watched."
         backgroundColor={BACKGROUND}
       />
     );
@@ -77,7 +78,7 @@ export default function ShowOfTheMonthPage() {
               Your Top Show Each Month
             </Title>
             <Text size="4" color="gray" style={{ marginTop: "8px" }}>
-              The show you watched the most in each month of the year
+              The show you watched the most in each whole month
             </Text>
           </div>
 

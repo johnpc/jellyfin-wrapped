@@ -10,6 +10,7 @@ import {
 } from "./utils";
 import { getItemDtosByIds } from "./items";
 import { SimpleItemDto, UnfinishedShowDto } from "./types";
+import { isWholeMonth } from "../months";
 
 export const getMonthlyShowStats = async (): Promise<
   {
@@ -147,7 +148,10 @@ export const getMonthlyShowStats = async (): Promise<
     };
   });
 
-  return monthlyStats.sort((a, b) => b.month.getTime() - a.month.getTime());
+  // A month the timeframe only partly covers would be ranked on part of its viewing.
+  return monthlyStats
+    .filter((stat) => isWholeMonth(stat.month, getStartDate(), getEndDate()))
+    .sort((a, b) => b.month.getTime() - a.month.getTime());
 };
 
 export async function getUnfinishedShows(): Promise<UnfinishedShowDto[]> {

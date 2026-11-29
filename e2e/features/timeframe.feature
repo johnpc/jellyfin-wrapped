@@ -7,6 +7,20 @@ Feature: Choosing a timeframe
     Given I am signed in as "john"
     And I open the "/movies" page
 
+  Scenario: Show of the Month ranks only whole months
+    Given today is the 15th of the month
+    When I open the "/show-of-the-month" page
+    Then only whole months have a show
+
+  Scenario: A timeframe without a whole month has no show of the month
+    Given today is the 15th of the month
+    When I reload the page
+    And I open the side navigation
+    And I choose the "Current Month" timeframe
+    And I open the "/show-of-the-month" page
+    Then the page heading contains "No Show of the Month Data"
+    And the page says "Only whole months are ranked"
+
   Scenario: Switching to last month re-runs the page for that window
     Then the page heading contains "You Watched 14 Movies"
     When I open the side navigation
