@@ -34,6 +34,16 @@ Feature: The wrapped story
       | /punch-card           | Your Viewing Activity                   |
       | /summary              | Your summary                            |
 
+  Scenario: The activity calendar can be read
+    When I open the "/punch-card" page
+    Then the calendar subtitle and labels stand out from their card
+    And a busy day's tooltip can be read
+
+  @phone
+  Scenario: The calendar month labels do not run together on a phone
+    When I open the "/punch-card" page
+    Then the calendar month labels keep apart
+
   Scenario: Next and Previous walk the whole story in order
     When I open the "/TopTen" page
     Then the story has no "Previous" button
