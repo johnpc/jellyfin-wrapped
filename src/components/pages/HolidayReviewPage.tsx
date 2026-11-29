@@ -7,8 +7,8 @@ import { itemVariants } from "@/lib/styled-variants";
 import { useWatchedOnDate } from "@/hooks/queries/useWatchedOnDate";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { MovieCard } from "./MoviesReviewPage/MovieCard";
-import { getHolidayDates } from "@/lib/holiday-helpers";
-import { subDays } from "date-fns";
+import { getHolidayDatesIn } from "@/lib/holiday-helpers";
+import { useTimeframe } from "@/features/timeframe/useTimeframe";
 import PageContainer from "../PageContainer";
 import { usePageViews, retryAll } from "@/hooks/usePageView";
 import ErrorState from "../ErrorState";
@@ -17,16 +17,11 @@ import { useHiddenItems } from "@/features/hidden/useHiddenItems";
 export default function HolidayReviewPage() {
   const { visible, hide } = useHiddenItems();
 
-  const dates = useMemo(() => {
-    const today = new Date();
-    const holidays = getHolidayDates(today);
-    return {
-      christmas: holidays.christmas,
-      christmasEve: subDays(holidays.christmas, 1),
-      halloween: holidays.halloween,
-      valentines: holidays.valentines,
-    };
-  }, []);
+  const { selected } = useTimeframe();
+  const dates = useMemo(
+    () => getHolidayDatesIn(selected.startDate, selected.endDate),
+    [selected]
+  );
 
   const christmas = useWatchedOnDate(dates.christmas);
   const christmasEve = useWatchedOnDate(dates.christmasEve);

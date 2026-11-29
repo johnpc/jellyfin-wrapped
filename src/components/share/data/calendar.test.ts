@@ -58,23 +58,51 @@ describe("monthLabels", () => {
 });
 
 describe("calendarStats", () => {
-  const now = new Date(2026, 2, 11, 12); // Wednesday 11 March 2026
+  const today = new Date(2026, 2, 11, 12); // Wednesday 11 March 2026
+  const yearAgo = new Date(2025, 2, 11);
+  // The level of each day on the card, by date.
+  const levels = (stats: ReturnType<typeof calendarStats>) =>
+    Object.fromEntries(
+      (stats?.cells ?? []).map((cell) => Object.values(cell))
+    ) as Record<string, number | null>;
+
   it("is null when nothing was watched", () => {
-    expect(calendarStats([day("2026-03-01", 0)], now)).toBeNull();
+    expect(calendarStats([day("2026-03-01", 0)], yearAgo, today)).toBeNull();
   });
-  it("lays out 26 weeks, leaves future days blank and summarises the year", () => {
+
+  it("shows the last 26 weeks of a longer timeframe and summarises all of it", () => {
     const stats = calendarStats(
-      [day("2026-03-09", 10), day("2026-03-10", 50), day("2026-03-01", 20)],
-      now
+      [
+        day("2025-04-01", 5),
+        day("2026-03-09", 10),
+        day("2026-03-10", 50),
+        day("2026-03-01", 20),
+      ],
+      yearAgo,
+      today
     );
     expect(stats?.cells).toHaveLength(CALENDAR_WEEKS * 7);
-    const byKey = new Map(stats?.cells.map((c) => [c.key, c.level]));
-    // With three days the busiest is in the top quartile index itself, so level 3.
-    expect(byKey.get("2026-03-10")).toBe(3);
-    expect(byKey.get("2026-03-08")).toBe(0);
-    expect(byKey.get("2026-03-12")).toBeNull();
-    expect(stats?.activeDays).toBe(3);
+    expect(stats?.clipped).toBe(true);
+    expect(levels(stats)["2026-03-08"]).toBe(0);
+    expect(levels(stats)["2026-03-12"]).toBeNull();
+    expect(stats?.activeDays).toBe(4);
     expect(stats?.longestStreak).toBe(2);
     expect(stats?.busiestDay).toBe("2026-03-10");
+  });
+
+  it("covers just the weeks of a short timeframe, blank outside it", () => {
+    // February 2026 is exactly four Sunday-to-Saturday weeks; start a few days in.
+    const stats = calendarStats(
+      [day("2026-02-10", 3)],
+      new Date(2026, 1, 4),
+      new Date(2026, 1, 26, 23)
+    );
+    expect(stats?.cells).toHaveLength(4 * 7);
+    expect(stats?.clipped).toBe(false);
+    expect(levels(stats)["2026-02-03"]).toBeNull();
+    expect(levels(stats)["2026-02-04"]).toBe(0);
+    expect(levels(stats)["2026-02-26"]).toBe(0);
+    expect(levels(stats)["2026-02-27"]).toBeNull();
+    expect(stats?.months).toEqual([{ col: 0, text: "Feb" }]);
   });
 });

@@ -1,5 +1,4 @@
 import {
-  CALENDAR_WEEKS,
   LEVEL_ALPHA,
   type CalendarCell,
   type MonthLabel,
@@ -18,12 +17,13 @@ export function CalendarGrid({
   months: MonthLabel[];
 }) {
   return (
-    <>
+    // Centred, because a short timeframe fills only part of the width.
+    <div style={{ alignSelf: "center" }}>
       <div
         style={{
           position: "relative",
           height: 14,
-          width: CALENDAR_WEEKS * COL,
+          width: (cells.length / 7) * COL,
         }}
       >
         {months.map((m) => (
@@ -60,6 +60,6 @@ export function CalendarGrid({
           />
         ))}
       </div>
-    </>
+    </div>
   );
 }

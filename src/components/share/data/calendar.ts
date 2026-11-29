@@ -1,18 +1,20 @@
 import {
   addDays,
   differenceInCalendarDays,
+  differenceInCalendarWeeks,
   format,
+  startOfDay,
   startOfWeek,
   subWeeks,
 } from "date-fns";
 import type { CalendarData } from "@/lib/queries";
 
-// Columns on the card: the last 26 weeks, Sunday to Saturday down each one.
+// The most columns the card holds: a week each, Sunday to Saturday down.
 export const CALENDAR_WEEKS = 26;
 // Opacity of a day's square for each activity level, from none to the busiest quarter.
 export const LEVEL_ALPHA = [0.14, 0.38, 0.58, 0.8, 1];
 
-// A day's square: its level, or null for days that have not happened yet.
+// A day's square: its level, or null for a day outside the stretch being shown.
 export type CalendarCell = { key: string; level: number | null };
 export type MonthLabel = { col: number; text: string };
 
@@ -22,6 +24,8 @@ export type CalendarStats = {
   months: MonthLabel[];
   longestStreak: number;
   busiestDay: string;
+  // True when the stretch is longer than the card and only its end is drawn.
+  clipped: boolean;
 };
 
 // Days with plays, oldest first.
@@ -64,26 +68,34 @@ export function longestStreak(days: readonly CalendarData[]): number {
   return best;
 }
 
-// Everything the calendar card draws, or null when nothing was watched.
+// Everything the calendar card draws for the days from `from` to `to`, or null
+// when nothing was watched. The figures cover all the data; the grid holds the
+// last weeks of it.
 export function calendarStats(
   data: readonly CalendarData[],
-  now: Date
+  from: Date,
+  to: Date
 ): CalendarStats | null {
   const days = activeDays(data);
   if (!days.length) return null;
   const byDay = new Map(days.map((d) => [d.day, d.value]));
   const level = levelOf(days.map((d) => d.value));
-  const start = startOfWeek(subWeeks(now, CALENDAR_WEEKS - 1));
-  const cells = Array.from({ length: CALENDAR_WEEKS * 7 }, (_, i) => {
+  const earliest = startOfWeek(subWeeks(to, CALENDAR_WEEKS - 1));
+  const clipped = startOfWeek(from) < earliest;
+  const start = clipped ? earliest : startOfWeek(from);
+  const weeks = differenceInCalendarWeeks(to, start) + 1;
+  const cells = Array.from({ length: weeks * 7 }, (_, i) => {
     const date = addDays(start, i);
     const key = format(date, "yyyy-MM-dd");
-    return { key, level: date > now ? null : level(byDay.get(key) ?? 0) };
+    const outside = date < startOfDay(from) || date > to;
+    return { key, level: outside ? null : level(byDay.get(key) ?? 0) };
   });
   return {
     activeDays: days.length,
     cells,
-    months: monthLabels(start, CALENDAR_WEEKS),
+    months: monthLabels(start, weeks),
     longestStreak: longestStreak(days),
     busiestDay: days.reduce((a, b) => (b.value > a.value ? b : a)).day,
+    clipped,
   };
 }
