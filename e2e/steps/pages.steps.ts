@@ -149,3 +149,18 @@ Then(
     expect(Math.round(box!.y + box!.height)).toBe(viewport!.height);
   }
 );
+
+Then(
+  "{string} is a favorite actor, counted {int} times",
+  async ({ page }, name: string, count: number) => {
+    await expect(
+      page.getByText(`You watched ${name} ${count} times`, { exact: true })
+    ).toBeVisible();
+  }
+);
+
+Then("{string} is not a favorite actor", async ({ page }, name: string) => {
+  // The cards arrive together, so one visible card means the list is complete.
+  await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(0);
+});

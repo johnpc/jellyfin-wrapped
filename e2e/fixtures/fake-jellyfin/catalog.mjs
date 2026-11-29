@@ -39,6 +39,15 @@ const ACTORS = [
   "Ines Ferreira",
   "Jonah Reyes",
 ];
+// Credited for something other than the cast: [name, kind, movie titles].
+const CREW_CREDITS = [
+  ["Mara Vell", "Director", ["The Long Orbit", "Static Bloom", "Quiet Signal"]],
+  ["Otto Brandt", "Writer", ["Harbor Lights", "Crossing Avenue"]],
+  // An actor who also directed a film they are not in.
+  ["Ada Quill", "Director", ["Harbor Lights"]],
+  // Guest stars are performers too.
+  ["Pia Sorel", "GuestStar", ["Midnight Freight", "Eighteen Summers"]],
+];
 // People are items in Jellyfin too (the actors page loads their portraits), so each gets a Person item.
 const people = (idx) =>
   idx.map((i, n) => ({
@@ -82,6 +91,23 @@ function add(type, key, fields) {
 const PERSONS = ACTORS.map((name) =>
   add("Person", name, { IsFolder: true, MediaType: null })
 );
+const CREW = new Map(
+  CREW_CREDITS.map(([name]) => [
+    name,
+    PERSONS.find((p) => p.Name === name) ??
+      add("Person", name, { IsFolder: true, MediaType: null }),
+  ])
+);
+const crew = (title) =>
+  CREW_CREDITS.filter(([, , titles]) => titles.includes(title)).map(
+    ([name, kind]) => ({
+      Name: name,
+      Id: CREW.get(name).Id,
+      Role: kind,
+      Type: kind,
+      PrimaryImageTag: CREW.get(name).ImageTags.Primary,
+    })
+  );
 
 // --- Movies: [name, year, minutes, rating, genres, actors, premiere, options]
 const MOVIE_ROWS = [
@@ -198,7 +224,7 @@ export const MOVIES = MOVIE_ROWS.map(
       CommunityRating: rating,
       Genres: genres,
       GenreItems: genreItems(genres),
-      People: people(cast),
+      People: [...people(cast), ...crew(name)],
       PremiereDate: premiere(date),
       UserData: userData(true),
       ...extra,

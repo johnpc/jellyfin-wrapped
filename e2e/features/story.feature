@@ -62,3 +62,10 @@ Feature: The wrapped story
     And the story navigation is docked to the bottom of the screen
     When I click "Next"
     Then I am on the "/first-watched" page
+
+  Scenario: Favorite Actors counts only performances
+    When I open the "/actors" page
+    Then "Ada Quill" is a favorite actor, counted 5 times
+    And "Pia Sorel" is a favorite actor, counted 2 times
+    And "Mara Vell" is not a favorite actor
+    And "Otto Brandt" is not a favorite actor
