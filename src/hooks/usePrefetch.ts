@@ -1,4 +1,6 @@
 import { prefetchProgress, type PrefetchProgress } from "@/state/prefetch";
+import { useTopTen } from "./queries/useTopTen";
+import { useFirstWatched } from "./queries/useFirstWatched";
 import { useMovies } from "./queries/useMovies";
 import { useShows } from "./queries/useShows";
 import { useFavoriteActors } from "./queries/useFavoriteActors";
@@ -19,6 +21,9 @@ import { useNewThisYear } from "./queries/useNewThisYear";
  */
 export function usePrefetch(): PrefetchProgress {
   const steps = [
+    // The pages the story opens on come first.
+    { message: "Ranking your top ten...", query: useTopTen() },
+    { message: "Finding what you watched first...", query: useFirstWatched() },
     { message: "Counting your movies...", query: useMovies() },
     { message: "Counting your shows...", query: useShows() },
     { message: "Finding your favorite actors...", query: useFavoriteActors() },

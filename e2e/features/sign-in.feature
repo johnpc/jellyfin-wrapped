@@ -43,3 +43,9 @@ Feature: Signing in to a Jellyfin server
     And I click "Sign out"
     Then I am on the "/configure" page
     And no session token is stored
+
+  Scenario: The first pages are ready when loading finishes
+    Given I am signed in as "john"
+    When I open the "/loading" page
+    Then I see the loading screen finish
+    And the first two pages open without asking for more data
