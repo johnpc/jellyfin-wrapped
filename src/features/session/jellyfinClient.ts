@@ -1,10 +1,11 @@
 import { Api, Jellyfin } from "@jellyfin/sdk";
 import type { SessionCredentials } from "@/state/session";
 import { signInFailureMessage } from "@/state/session";
+import { getDeviceId } from "./deviceId";
 
 const jellyfin = new Jellyfin({
   clientInfo: { name: "Jellyfin-Wrapped", version: "1.0.0" },
-  deviceInfo: { name: "Jellyfin-Wrapped", id: "Jellyfin-Wrapped" },
+  deviceInfo: { name: "Jellyfin-Wrapped", id: getDeviceId() },
 });
 
 /** Thrown when the server no longer accepts the session token. */
