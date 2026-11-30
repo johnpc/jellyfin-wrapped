@@ -1,4 +1,4 @@
-import { Avatar } from "@radix-ui/themes";
+import { Poster } from "@/components/Poster";
 import { SimpleItemDto } from "@/lib/queries";
 import { useItemImageUrl } from "@/hooks/useItemImageUrl";
 import { BaseItemPerson } from "@jellyfin/sdk/lib/generated-client";
@@ -23,11 +23,9 @@ export function ActorCard({
   return (
     <div className="bg-card rounded-lg shadow-lg overflow-hidden">
       <div className="aspect-2/3 relative">
-        <Avatar
-          size="8"
+        <Poster
           src={imageUrl}
-          fallback={details.Name?.[0] || "?"}
-          className="w-full h-full"
+          name={details.Name}
           style={{
             borderRadius: 0,
             aspectRatio: "2/3",
