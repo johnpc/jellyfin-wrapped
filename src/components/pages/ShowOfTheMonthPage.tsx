@@ -29,7 +29,14 @@ function MonthCard({ stat }: { stat: MonthlyShowStats }) {
         <img
           src={posterUrl}
           alt={stat.topShow.item.name ?? ""}
-          style={{ width: "100%", borderRadius: "8px", marginBottom: "12px" }}
+          loading="lazy"
+          style={{
+            width: "100%",
+            aspectRatio: "2/3", // holds the space, so images further down can wait
+            objectFit: "cover",
+            borderRadius: "8px",
+            marginBottom: "12px",
+          }}
         />
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
