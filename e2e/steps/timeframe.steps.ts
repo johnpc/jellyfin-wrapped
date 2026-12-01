@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { getDaysInMonth, subMonths } from "date-fns";
 import { When, Then } from "./fixtures";
+import { moviesWatchedLastMonth } from "./lastMonthMovies";
 
 const lastYear = () => String(new Date().getFullYear() - 1);
 
@@ -48,3 +49,14 @@ Then("the calendar shows only last year", async ({ page }) => {
   await expect(years.first()).toBeVisible();
   await expect(years).toHaveText([lastYear()]);
 });
+
+Then(
+  "the page heading counts the movies watched last month",
+  async ({ page }) => {
+    const count = moviesWatchedLastMonth();
+    expect(count).toBeGreaterThan(0);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toContainText(
+      `You Watched ${count} Movie`
+    );
+  }
+);
