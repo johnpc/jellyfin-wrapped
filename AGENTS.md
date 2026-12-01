@@ -66,6 +66,7 @@ npm run test:coverage       # unit tests for the state machines
 npm run quality             # the whole gate
 # Ports default to 8196 (fake), 3100 (backend), 5174 (app); override with
 # E2E_FAKE_PORT / E2E_BACKEND_PORT / E2E_APP_PORT when one is taken.
+# "Today" is fixed (e2e/fixtures/fake-jellyfin/clock.mjs) for the fake and the browser.
 ```
 
 ## Layout

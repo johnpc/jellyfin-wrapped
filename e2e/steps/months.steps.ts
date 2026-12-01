@@ -1,18 +1,18 @@
 import { expect } from "@playwright/test";
+import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 import { format, subMonths } from "date-fns";
 import { Given, Then } from "./fixtures";
 
 // Fixed mid-month, so this month is never complete. Takes effect from the next page load.
 Given("today is the 15th of the month", async ({ page }) => {
-  const now = new Date();
-  await page.clock.setFixedTime(
-    new Date(now.getFullYear(), now.getMonth(), 15, 12)
+  await page.clock.setSystemTime(
+    new Date(NOW.getFullYear(), NOW.getMonth(), 15, 12)
   );
 });
 
 Then("only whole months have a show", async ({ page }) => {
   const month = (ago: number) =>
-    page.getByText(format(subMonths(new Date(), ago), "MMMM yyyy"), {
+    page.getByText(format(subMonths(NOW, ago), "MMMM yyyy"), {
       exact: true,
     });
   await expect(month(1)).toBeVisible();

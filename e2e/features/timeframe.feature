@@ -26,10 +26,10 @@ Feature: Choosing a timeframe
     When I open the side navigation
     And I choose the "Last Month" timeframe
     Then the timeframe selector shows "Last Month"
-    And the page heading counts the movies watched last month
+    And the page heading contains "You Watched 2 Movies"
     When I reload the page
     Then the timeframe selector in the side navigation shows "Last Month"
-    And the page heading counts the movies watched last month
+    And the page heading contains "You Watched 2 Movies"
 
   Scenario: The daily activity chart is dated across the timeframe
     When I open the "/minutes-per-day" page
