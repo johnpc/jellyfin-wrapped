@@ -2,6 +2,7 @@
 // Hermetic fake Jellyfin server for e2e runs. Stdlib only; see README.md.
 //   node e2e/fixtures/fake-jellyfin/server.mjs --port 8196
 import http from "node:http";
+import net from "node:net";
 import { ITEMS, SERVER_ID, USERS, toDto } from "./catalog.mjs";
 import { renderPrimaryImage } from "./images.mjs";
 import { runCustomQuery } from "./sql.mjs";
@@ -175,6 +176,9 @@ async function handle(req, res) {
   if (VERBOSE) console.log(`${req.method} ${url.pathname}${url.search}`);
   if (req.method === "OPTIONS") return empty(res, 204);
 
+  // Only the fake answers this, so a test run never mistakes a real server on its port for it.
+  if (path === "/fake-jellyfin/ready") return json(res, 200, { fake: true });
+
   if (path === "/System/Info/Public")
     return json(res, 200, {
       ServerName: "fake-jellyfin",
@@ -231,8 +235,32 @@ const server = http.createServer((req, res) => {
     if (!res.headersSent) json(res, 500, { message: String(error) });
   });
 });
-server.listen(PORT, HOST, () =>
-  console.log(`fake-jellyfin listening on http://${HOST}:${PORT}`)
+/** Stop with a reason. A test run must never end up talking to some other server on our port. */
+function portTaken() {
+  console.error(
+    `fake-jellyfin: port ${PORT} is already in use. Stop whatever holds it, or pick another port (E2E_FAKE_PORT / --port).`
+  );
+  process.exit(1);
+}
+
+server.on("error", (error) => {
+  if (/** @type {NodeJS.ErrnoException} */ (error).code === "EADDRINUSE")
+    portTaken();
+  console.error(`fake-jellyfin: ${error.message}`);
+  process.exit(1);
+});
+
+// Binding 127.0.0.1 succeeds even when another process holds the port on every address,
+// and clients may still reach that process, so check that nothing answers first.
+const probe = net.connect({ host: HOST, port: PORT });
+probe.once("connect", () => {
+  probe.destroy();
+  portTaken();
+});
+probe.once("error", () =>
+  server.listen(PORT, HOST, () =>
+    console.log(`fake-jellyfin listening on http://${HOST}:${PORT}`)
+  )
 );
 for (const signal of ["SIGINT", "SIGTERM"])
   process.on(signal, () => server.close(() => process.exit(0)));
