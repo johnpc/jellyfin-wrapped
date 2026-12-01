@@ -1,11 +1,17 @@
 import { test as base, createBdd } from "playwright-bdd";
 import type { Page } from "@playwright/test";
 import { FAKE_JELLYFIN } from "../../playwright.config";
+import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 
 /** Console/page errors collected per scenario, so steps can assert on them. */
 export type World = { errors: string[]; dialogs: string[] };
 
 export const test = base.extend<{ world: World }>({
+  // The browser starts at the fake's fixed today and its clock then runs normally.
+  page: async ({ page }, use) => {
+    await page.clock.install({ time: NOW });
+    await use(page);
+  },
   world: async ({ page }, use) => {
     const world: World = { errors: [], dialogs: [] };
     page.on("pageerror", (e) => world.errors.push(`pageerror: ${e.message}`));

@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 import { format, subMonths } from "date-fns";
 import { Then } from "./fixtures";
 
@@ -23,7 +24,7 @@ Then("the daily chart's axis shows months and years", async ({ page }) => {
 Then(
   "the daily chart's axis runs through last month from its first day",
   async ({ page }) => {
-    const month = format(subMonths(new Date(), 1), "MMM");
+    const month = format(subMonths(NOW, 1), "MMM");
     // The chart redraws when the new timeframe's data arrives.
     await expect(dailyAxis(page).first()).toHaveText(`${month} 1`);
     for (const label of await labels(page)) {
