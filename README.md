@@ -21,6 +21,7 @@ A web application that generates personalized year-in-review statistics for your
 - 📈 Get insights into your viewing habits
 - 🔒 Secure connection to your Jellyfin server
 - 📱 Responsive design for mobile and desktop
+- 📲 Installable as an app when served over HTTPS
 
 ## Getting Started
 
