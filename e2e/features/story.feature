@@ -6,6 +6,15 @@ Feature: The wrapped story
   Background:
     Given I am signed in as "john"
 
+  Scenario: Posters far down a page wait until I scroll to them
+    Given cards are spaced far apart, as in a long list
+    When I open the "/movies" page and watch which posters it requests
+    Then the first poster has loaded
+    And only some of the 14 posters have been requested
+    When I scroll past every image on the page
+    Then all 14 posters have been requested
+    And every image on the page has loaded
+
   Scenario Outline: Every page renders with its heading
     When I open the "<path>" page
     Then the page heading contains "<heading>"

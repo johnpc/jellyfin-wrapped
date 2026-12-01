@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { Given, When, Then } from "./fixtures";
+import { scrollPastImages } from "./scroll-images";
 
 const STORY_LENGTH = 20;
 
@@ -25,6 +26,7 @@ Then("the page heading contains {string}", async ({ page }, text: string) => {
 });
 
 Then("every image on the page has loaded", async ({ page }) => {
+  await scrollPastImages(page);
   await expect
     .poll(() =>
       page.evaluate(() =>
