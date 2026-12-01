@@ -1,20 +1,26 @@
 import { expect, type Page } from "@playwright/test";
 import { Then } from "./fixtures";
 
-/** Resolves once the page is scrolled to the top and its heading has stopped moving. */
+/**
+ * Resolves once the page is scrolled to the top and its heading has not moved for half a
+ * second. Measured in time, not frames: headless browsers draw at very different rates.
+ */
 const settled = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<void>((resolve) => {
         let last = "";
-        let still = 0;
+        let since = performance.now();
         const tick = () => {
           const box = document.querySelector("h1")?.getBoundingClientRect();
           const now = `${window.scrollY}:${box?.x}:${box?.y}:${box?.width}`;
-          still = now === last && window.scrollY === 0 ? still + 1 : 0;
-          last = now;
-          if (still >= 30) resolve();
-          else requestAnimationFrame(tick);
+          if (now !== last || window.scrollY !== 0) {
+            last = now;
+            since = performance.now();
+          } else if (performance.now() - since >= 500) {
+            return resolve();
+          }
+          requestAnimationFrame(tick);
         };
         tick();
       })
