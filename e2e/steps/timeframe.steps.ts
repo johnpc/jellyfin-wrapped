@@ -1,6 +1,6 @@
-import { expect } from "@playwright/test";
-import { getDaysInMonth, subMonths } from "date-fns";
-import { When, Then } from "./fixtures";
+import { expect, type Page } from "@playwright/test";
+import { format, getDaysInMonth, subMonths } from "date-fns";
+import { When, Then, firstPlay } from "./fixtures";
 import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 
 const lastYear = () => String(NOW.getFullYear() - 1);
@@ -48,4 +48,43 @@ Then("the calendar shows only last year", async ({ page }) => {
   const years = page.locator("svg text").filter({ hasText: /^\d{4}$/ });
   await expect(years.first()).toBeVisible();
   await expect(years).toHaveText([lastYear()]);
+});
+
+const sideSelector = (page: Page) =>
+  page.getByTestId("side-nav").getByTestId("timeframe");
+
+Then("the selector says it runs since my first play", async ({ page }) => {
+  await expect(sideSelector(page).locator("small")).toHaveText(
+    `Since ${format(firstPlay(), "MMM yyyy")}`
+  );
+});
+
+Then(
+  "the selector says my history starts at my first play",
+  async ({ page }) => {
+    await expect(sideSelector(page)).toContainText(
+      `History starts ${format(firstPlay(), "MMM d, yyyy")}`
+    );
+  }
+);
+
+Then(
+  "the selector does not mention when my history starts",
+  async ({ page }) => {
+    await expect(sideSelector(page).locator("span").first()).toHaveText(
+      "All Time"
+    );
+    await expect(sideSelector(page)).not.toContainText("History starts");
+  }
+);
+
+Then("the calendar starts in the year of my first play", async ({ page }) => {
+  const years = page.locator("svg text").filter({ hasText: /^\d{4}$/ });
+  const first = firstPlay().getFullYear();
+  await expect(years.first()).toHaveText(String(first));
+  await expect(years).toHaveText(
+    Array.from({ length: NOW.getFullYear() - first + 1 }, (_, i) =>
+      String(first + i)
+    )
+  );
 });

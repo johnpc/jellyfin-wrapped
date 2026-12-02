@@ -2,6 +2,7 @@ import { getItemsApi } from "@jellyfin/sdk/lib/utils/api";
 import { getAuthenticatedJellyfinApi } from "../jellyfin-api";
 import {
   getCurrentUserId,
+  getResolvedStartDate,
   getStartDate,
   getEndDate,
   formatDateForSql,
@@ -149,8 +150,9 @@ export const getMonthlyShowStats = async (): Promise<
   });
 
   // A month the timeframe only partly covers would be ranked on part of its viewing.
+  const firstDay = await getResolvedStartDate();
   return monthlyStats
-    .filter((stat) => isWholeMonth(stat.month, getStartDate(), getEndDate()))
+    .filter((stat) => isWholeMonth(stat.month, firstDay, getEndDate()))
     .sort((a, b) => b.month.getTime() - a.month.getTime());
 };
 

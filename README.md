@@ -19,6 +19,7 @@ A web application that generates personalized year-in-review statistics for your
 - 🎵 See your most played music
 - ⏱️ Track your total watching/listening time
 - 📈 Get insights into your viewing habits
+- 🗓️ Choose a timeframe: the last 12, 6 or 3 months, last or current month, a calendar year, or all time
 - 🔒 Secure connection to your Jellyfin server
 - 📱 Responsive design for mobile and desktop
 

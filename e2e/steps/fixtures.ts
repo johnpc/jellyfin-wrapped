@@ -2,6 +2,7 @@ import { test as base, createBdd } from "playwright-bdd";
 import type { Page } from "@playwright/test";
 import { FAKE_JELLYFIN } from "../../playwright.config";
 import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
+import { FIRST_PLAY } from "../fixtures/fake-jellyfin/plays.mjs";
 
 /** Console/page errors collected per scenario, so steps can assert on them. */
 export type World = { errors: string[]; dialogs: string[] };
@@ -45,3 +46,6 @@ export async function seedSession(
     { token, server: FAKE_JELLYFIN }
   );
 }
+
+/** The date of the earliest play the fake Jellyfin has for John. */
+export const firstPlay = (): Date => new Date(FIRST_PLAY.replace(" ", "T"));
