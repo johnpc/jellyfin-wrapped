@@ -1,5 +1,5 @@
-import { expect } from "@playwright/test";
-import { Given, When, Then, seedSession } from "./fixtures";
+import { expect, type Page } from "@playwright/test";
+import { Given, When, Then, seedSession, type World } from "./fixtures";
 import { FAKE_JELLYFIN } from "../../playwright.config";
 
 Given("I open the sign-in page", async ({ page }) => {
@@ -71,10 +71,44 @@ Then("I see the loading screen finish", async ({ page }) => {
   );
 });
 
+const storedToken = (page: Page) =>
+  page.evaluate(
+    () =>
+      localStorage.getItem("jellyfinAuthToken") ??
+      sessionStorage.getItem("jellyfinAuthToken")
+  );
+
 Then("no session token is stored", async ({ page }) => {
-  expect(
-    await page.evaluate(() => localStorage.getItem("jellyfinAuthToken"))
-  ).toBeNull();
+  expect(await storedToken(page)).toBeNull();
+});
+
+Given("I tick {string}", async ({ page }, label: string) => {
+  await page.getByLabel(label).check();
+});
+
+Then("{string} is not ticked", async ({ page }, label: string) => {
+  await expect(page.getByLabel(label)).not.toBeChecked();
+});
+
+const otherTab = (world: World): Page => {
+  if (!world.otherTab) throw new Error("No other tab is open");
+  return world.otherTab;
+};
+
+When("I open the app in another tab", async ({ page, world }) => {
+  world.otherTab = await page.context().newPage();
+  await world.otherTab.goto("/TopTen");
+});
+
+Then("the other tab asks me to sign in", async ({ world }) => {
+  await expect(otherTab(world)).toHaveURL(/\/configure$/);
+});
+
+Then("the other tab shows my Top 10", async ({ world }) => {
+  await expect(otherTab(world)).toHaveURL(/\/TopTen$/);
+  await expect(
+    otherTab(world).getByRole("heading", { level: 1 }).first()
+  ).toContainText("Your Top 10");
 });
 
 When(
@@ -94,9 +128,7 @@ When(
 );
 
 Then("this browser's sign-in is still accepted", async ({ page }) => {
-  const token = await page.evaluate(() =>
-    localStorage.getItem("jellyfinAuthToken")
-  );
+  const token = await storedToken(page);
   const me = await page.request.get(`${FAKE_JELLYFIN}/Users/Me`, {
     headers: { Authorization: `MediaBrowser Token="${token}"` },
   });

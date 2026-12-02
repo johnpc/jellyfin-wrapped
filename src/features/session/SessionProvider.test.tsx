@@ -16,6 +16,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 describe("SessionProvider", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -46,7 +47,7 @@ describe("SessionProvider", () => {
     });
   });
 
-  it("signs in with a password, persists the token and never the password", async () => {
+  it("signs in with a password, keeps the token for this tab and never the password", async () => {
     vi.spyOn(client, "signInWithPassword").mockResolvedValue({
       serverUrl: "http://jf",
       token: "fresh",
@@ -64,10 +65,12 @@ describe("SessionProvider", () => {
       userId: "u1",
     });
     await waitFor(() =>
-      expect(localStorage.getItem("jellyfinAuthToken")).toBe("fresh")
+      expect(sessionStorage.getItem("jellyfinAuthToken")).toBe("fresh")
     );
+    expect(localStorage.getItem("jellyfinAuthToken")).toBeNull();
     expect(localStorage.getItem("jellyfinPassword")).toBeNull();
     expect(Object.values(localStorage)).not.toContain("pw");
+    expect(Object.values(sessionStorage)).not.toContain("pw");
   });
 
   it("reports a failed sign-in as a message and stays signed out", async () => {

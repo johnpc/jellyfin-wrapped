@@ -207,7 +207,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## Privacy
 
-This application connects directly to your Jellyfin server and does not store any credentials or personal data on external servers. All data is processed locally in your browser.
+This application connects directly to your Jellyfin server and does not store any credentials or personal data on external servers. All data is processed locally in your browser. Your sign-in is kept for the open tab only, unless you tick **Remember me** on the sign-in form, which keeps the server, username and session token on that device. Your password is never saved.
 
 ## Demo Screenshots
 
