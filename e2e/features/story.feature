@@ -95,3 +95,13 @@ Feature: The wrapped story
     Then "Mara Vell" is a favorite director, counted 3 times
     And "Ada Quill" is not a favorite director
     And "Otto Brandt" is not a favorite director
+
+  Scenario Outline: Every word on a card can be read
+    When I open the "<path>" page
+    Then every text on the first card stands out from the card
+
+    Examples:
+      | path       |
+      | /movies    |
+      | /actors    |
+      | /directors |
