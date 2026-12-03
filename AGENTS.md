@@ -65,7 +65,9 @@ E2E_VIDEO=1 npm run e2e     # keep a video and screenshots of every scenario
 npm run test:coverage       # unit tests for the state machines
 npm run quality             # the whole gate
 # Ports default to 8196 (fake), 3100 (backend), 5174 (app); override with
-# E2E_FAKE_PORT / E2E_BACKEND_PORT / E2E_APP_PORT when one is taken.
+# E2E_FAKE_PORT / E2E_BACKEND_PORT / E2E_APP_PORT when one is taken. A run never reuses
+# a server on the fake's port unless it is the fake; it stops with "port ... is taken".
+# "Today" is fixed (e2e/fixtures/fake-jellyfin/clock.mjs) for the fake and the browser.
 ```
 
 ## Layout

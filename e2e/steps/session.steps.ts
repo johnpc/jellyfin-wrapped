@@ -76,3 +76,29 @@ Then("no session token is stored", async ({ page }) => {
     await page.evaluate(() => localStorage.getItem("jellyfinAuthToken"))
   ).toBeNull();
 });
+
+When(
+  "{string} signs in on a second browser",
+  async ({ browser }, user: string) => {
+    // A new context shares no storage with this one, like another machine.
+    const context = await browser.newContext();
+    const other = await context.newPage();
+    await other.goto("/configure");
+    await other.locator("#server-url").fill(FAKE_JELLYFIN);
+    await other.fill("#username", user);
+    await other.fill("#password", "wrapped");
+    await other.getByRole("button", { name: "Connect to Server" }).click();
+    await expect(other).toHaveURL(/\/loading$/);
+    await context.close();
+  }
+);
+
+Then("this browser's sign-in is still accepted", async ({ page }) => {
+  const token = await page.evaluate(() =>
+    localStorage.getItem("jellyfinAuthToken")
+  );
+  const me = await page.request.get(`${FAKE_JELLYFIN}/Users/Me`, {
+    headers: { Authorization: `MediaBrowser Token="${token}"` },
+  });
+  expect(me.status()).toBe(200);
+});

@@ -29,6 +29,13 @@ Feature: Signing in to a Jellyfin server
     And I reload the page
     Then the page heading contains "You Watched 14 Movies"
 
+  Scenario: Signing in on a second browser keeps the first one signed in
+    Given I open the sign-in page
+    When I sign in as "john" with password "wrapped"
+    Then I see the loading screen finish
+    When "john" signs in on a second browser
+    Then this browser's sign-in is still accepted
+
   Scenario: A revoked token sends me back to sign in with a reason
     Given I am signed in as "john"
     And my stored token has been revoked

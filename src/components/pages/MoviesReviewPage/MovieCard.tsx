@@ -1,4 +1,4 @@
-import { Avatar } from "@radix-ui/themes";
+import { Poster } from "@/components/Poster";
 import { formatDuration } from "@/lib/utils";
 import { SimpleItemDto } from "@/lib/queries";
 import { useItemImageUrl } from "@/hooks/useItemImageUrl";
@@ -24,11 +24,9 @@ export function MovieCard({
   return (
     <div className="bg-card rounded-lg shadow-lg overflow-hidden">
       <div className="aspect-2/3 relative">
-        <Avatar
-          size="8"
+        <Poster
           src={imageUrl}
-          fallback={item.name?.[0] || "?"}
-          className="w-full h-full"
+          name={item.name}
           style={{
             borderRadius: 0,
             aspectRatio: "2/3",

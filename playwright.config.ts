@@ -68,7 +68,8 @@ export default defineConfig({
   webServer: [
     {
       command: `node e2e/fixtures/fake-jellyfin/server.mjs --port ${FAKE_PORT}`,
-      url: `${FAKE_JELLYFIN}/System/Info/Public`,
+      // A path only the fake serves: a real Jellyfin left on this port is never reused.
+      url: `${FAKE_JELLYFIN}/fake-jellyfin/ready`,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },

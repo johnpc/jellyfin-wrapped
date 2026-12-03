@@ -17,10 +17,11 @@ const nextFrame = (): Promise<void> =>
   new Promise((resolve) => requestAnimationFrame(() => resolve()));
 
 // Resolves once the image is decoded or has failed; a broken image must not block the share.
-const settle = (img: HTMLImageElement): Promise<void> =>
-  img.complete && img.naturalWidth > 0
-    ? Promise.resolve()
-    : img.decode().catch(() => undefined);
+const settle = (img: HTMLImageElement): Promise<void> => {
+  if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+  img.setAttribute("loading", "eager"); // a lazy one out of view would never load
+  return img.decode().catch(() => undefined);
+};
 
 // Resolves when `work` does or after `ms`, whichever is first, and leaves no timer behind.
 const withDeadline = async (

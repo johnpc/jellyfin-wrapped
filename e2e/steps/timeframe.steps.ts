@@ -1,13 +1,14 @@
 import { expect } from "@playwright/test";
 import { getDaysInMonth, subMonths } from "date-fns";
 import { When, Then } from "./fixtures";
+import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 
-const lastYear = () => String(new Date().getFullYear() - 1);
+const lastYear = () => String(NOW.getFullYear() - 1);
 
 /** The earliest year on offer. The fake Jellyfin's plays are all more recent. */
 When("I choose the oldest year", async ({ page }) => {
   const selector = page.getByTestId("side-nav").getByTestId("timeframe");
-  const year = String(new Date().getFullYear() - 3);
+  const year = String(NOW.getFullYear() - 3);
   await selector.getByRole("button").click();
   await selector.getByRole("option", { name: year }).click();
   await expect(selector.locator("span").first()).toHaveText(year);
@@ -26,7 +27,7 @@ Then("the calendar marks only days from last month", async ({ page }) => {
       return rects.filter((r) => activity.includes(getComputedStyle(r).fill))
         .length;
     });
-  const days = getDaysInMonth(subMonths(new Date(), 1));
+  const days = getDaysInMonth(subMonths(NOW, 1));
   await expect.poll(marked).toBeGreaterThan(0);
   await expect.poll(marked).toBeLessThanOrEqual(days);
 });

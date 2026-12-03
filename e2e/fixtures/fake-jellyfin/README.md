@@ -2,8 +2,8 @@
 
 A hermetic stand-in for a Jellyfin server (plus the Playback Reporting plugin) so e2e runs
 never touch a real server. Node ESM, stdlib only, deterministic: the same catalog and the
-same 110 plays every run. The only clock use is the anchor month, so "Last 12 Months"
-always contains the data.
+same 110 plays every run. "Today" is fixed in `clock.mjs` (15 November 2026), and the e2e
+suite pins the browser to the same date, so every page shows the same numbers on any real date.
 
 ## Run
 
@@ -51,7 +51,7 @@ two bulk queries, anything else is a 400 with "only the backend's bulk queries a
 - Music: 2 artists, 2 albums (with art), 8 tracks (60 plays; only "Signal Fires" has its own
   art, "Last Transit" has year 0). 2 music videos, 1 TV channel ("Fake News 24"), 1 playlist.
 - New This Year: Quiet Signal, Last Train to Marrow, The Lighthouse Shift (DateCreated = 1st
-  of the current month). Holidays: plays on the most recent Dec 24/25, Oct 31 and Feb 14.
+  of the current month). Holidays: plays on the most recent Dec 24/25, Oct 31 and Feb 14 before today.
 - Robustness rows: one negative PlayDuration, one play of a deleted item (`deadbeef...`).
 
 ## Rules

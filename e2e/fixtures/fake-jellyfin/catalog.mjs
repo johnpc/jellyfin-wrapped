@@ -1,6 +1,7 @@
 // Invented library for the fake Jellyfin server. Nothing here comes from a real server.
 // Every id is a hash of the item's name, so the catalog is identical on every run.
 import { createHash } from "node:crypto";
+import { NOW } from "./clock.mjs";
 
 export const SERVER_ID = "fake";
 export const USERS = [
@@ -16,8 +17,8 @@ const tag = (name) => createHash("md5").update(`tag:${name}`).digest("hex");
 const minutes = (m) => m * 60 * 10_000_000;
 const pad = (n) => String(n).padStart(2, "0");
 
-// The one use of the clock: the library and the plays are anchored to the current month.
-const now = new Date();
+// The library and the plays are anchored to the suite's fixed today (clock.mjs).
+const now = NOW;
 export const THIS_MONTH = {
   year: now.getFullYear(),
   month: now.getMonth() + 1,
