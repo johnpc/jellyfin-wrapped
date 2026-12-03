@@ -3,10 +3,12 @@ import type { SessionCredentials } from "@/state/session";
 import { signInFailureMessage } from "@/state/session";
 import { getDeviceId } from "./deviceId";
 
-const jellyfin = new Jellyfin({
-  clientInfo: { name: "Jellyfin-Wrapped", version: "1.0.0" },
-  deviceInfo: { name: "Jellyfin-Wrapped", id: getDeviceId() },
-});
+// Made for each use: the device id depends on whether the sign-in is remembered.
+const jellyfin = (): Jellyfin =>
+  new Jellyfin({
+    clientInfo: { name: "Jellyfin-Wrapped", version: "1.0.0" },
+    deviceInfo: { name: "Jellyfin-Wrapped", id: getDeviceId() },
+  });
 
 /** Thrown when the server no longer accepts the session token. */
 export class SessionExpiredError extends Error {
@@ -21,7 +23,7 @@ export function createClient(
   credentials: Pick<SessionCredentials, "serverUrl" | "token">,
   onExpired: () => void
 ): Api {
-  const api = jellyfin.createApi(credentials.serverUrl, credentials.token);
+  const api = jellyfin().createApi(credentials.serverUrl, credentials.token);
   api.axiosInstance.interceptors.response.use(undefined, (error: unknown) => {
     if (httpStatus(error) === 401) {
       onExpired();
@@ -46,7 +48,7 @@ export async function signInWithPassword(
   username: string,
   password: string
 ): Promise<SessionCredentials> {
-  const api = jellyfin.createApi(serverUrl);
+  const api = jellyfin().createApi(serverUrl);
   try {
     const response = await api.authenticateUserByName(username, password);
     const token = response.data.AccessToken ?? api.accessToken;
@@ -68,7 +70,7 @@ export async function signInWithToken(
   serverUrl: string,
   token: string
 ): Promise<SessionCredentials> {
-  const api = jellyfin.createApi(serverUrl, token);
+  const api = jellyfin().createApi(serverUrl, token);
   try {
     const { getUserApi } = await import("@jellyfin/sdk/lib/utils/api");
     const me = await getUserApi(api).getCurrentUser();

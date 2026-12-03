@@ -10,22 +10,65 @@ const KEYS = {
   legacyPassword: "jellyfinPassword",
 } as const;
 
-const read = (key: string): string | undefined => {
+// Whether to keep the sign-in on this device. Itself always kept on the device.
+const REMEMBER_KEY = "jellyfinRemember";
+const CREDENTIAL_KEYS = [
+  KEYS.serverUrl,
+  KEYS.token,
+  KEYS.username,
+  KEYS.userId,
+];
+
+const readFrom = (storage: Storage, key: string): string | undefined => {
   try {
-    return localStorage.getItem(key) ?? undefined;
+    return storage.getItem(key) ?? undefined;
   } catch {
     return undefined;
   }
 };
 
+/**
+ * Remembered when the user said so. Before the setting existed every sign-in was kept on the
+ * device, so one found there without an answer counts as remembered and stays signed in.
+ */
+export function isRemembered(): boolean {
+  const answer = readFrom(localStorage, REMEMBER_KEY);
+  if (answer) return answer === "1";
+  return readFrom(localStorage, KEYS.token) !== undefined;
+}
+
+const kept = (): Storage => (isRemembered() ? localStorage : sessionStorage);
+const other = (): Storage => (isRemembered() ? sessionStorage : localStorage);
+
+const read = (key: string): string | undefined =>
+  readFrom(kept(), key) ?? readFrom(localStorage, key);
+
 const write = (key: string, value: string | undefined): void => {
   try {
-    if (value === undefined) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    if (value === undefined) kept().removeItem(key);
+    else kept().setItem(key, value);
+    other().removeItem(key);
   } catch {
     // Storage unavailable (private mode, quota): the session lives for this page load only.
   }
 };
+
+/** Move what is stored for the sign-in to where the new answer keeps it. */
+export function setRemembered(on: boolean): void {
+  const from = kept();
+  try {
+    localStorage.setItem(REMEMBER_KEY, on ? "1" : "0");
+    const to = kept();
+    if (from === to) return;
+    for (const key of CREDENTIAL_KEYS) {
+      const value = readFrom(from, key);
+      if (value !== undefined) to.setItem(key, value);
+      from.removeItem(key);
+    }
+  } catch {
+    // Storage unavailable: nothing to keep either way.
+  }
+}
 
 export function loadStoredCredentials(): Partial<SessionCredentials> {
   write(KEYS.legacyPassword, undefined);

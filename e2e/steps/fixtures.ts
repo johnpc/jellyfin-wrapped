@@ -4,7 +4,11 @@ import { FAKE_JELLYFIN } from "../../playwright.config";
 import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 
 /** Console/page errors collected per scenario, so steps can assert on them. */
-export type World = { errors: string[]; dialogs: string[] };
+export type World = {
+  errors: string[];
+  dialogs: string[];
+  otherTab?: Page;
+};
 
 export const test = base.extend<{ world: World }>({
   // The browser starts at the fake's fixed today and its clock then runs normally.

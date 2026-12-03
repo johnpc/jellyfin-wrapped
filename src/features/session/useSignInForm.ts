@@ -2,7 +2,11 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { getEnvVar } from "@/lib/jellyfin-api";
 import { useSession } from "./useSession";
-import { loadStoredCredentials } from "./sessionStorage";
+import {
+  isRemembered,
+  loadStoredCredentials,
+  setRemembered,
+} from "./sessionStorage";
 
 export type AuthMethod = "password" | "token";
 
@@ -22,6 +26,7 @@ export function useSignInForm() {
   // Held in memory only. Never written to storage.
   const [password, setPassword] = useState("");
   const [token, setToken] = useState("");
+  const [remember, setRemember] = useState(isRemembered);
   const [method, setMethod] = useState<AuthMethod>("password");
 
   const field =
@@ -30,6 +35,7 @@ export function useSignInForm() {
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setRemembered(remember);
     const url = (serverUrlOverride ?? serverUrl).replace(/\/+$/, "");
     const ok =
       method === "token"
@@ -45,6 +51,9 @@ export function useSignInForm() {
     password,
     token,
     method,
+    remember,
+    onRemember: (e: ChangeEvent<HTMLInputElement>) =>
+      setRemember(e.target.checked),
     toggleMethod: () => setMethod(method === "password" ? "token" : "password"),
     onServerUrl: field(setServerUrl),
     onUsername: field(setUsername),
