@@ -102,3 +102,33 @@ export function CredentialFields({ form }: { form: Form }) {
     </>
   );
 }
+
+export function RememberMeField({ form }: { form: Form }) {
+  return (
+    <div className="space-y-1">
+      <label
+        htmlFor="remember-me"
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 12,
+          minHeight: 44,
+          cursor: "pointer",
+        }}
+      >
+        <input
+          id="remember-me"
+          type="checkbox"
+          checked={form.remember}
+          onChange={form.onRemember}
+          aria-describedby="remember-me-hint"
+        />
+        Remember me
+      </label>
+      <HelpText id="remember-me-hint">
+        Keeps the server, username and sign-in on this device. Your password is
+        never saved. Off by default: closing the tab signs you out.
+      </HelpText>
+    </div>
+  );
+}

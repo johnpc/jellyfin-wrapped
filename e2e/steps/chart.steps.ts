@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 import { format, subMonths } from "date-fns";
-import { Then } from "./fixtures";
+import { Then, firstPlay } from "./fixtures";
 
 // The tick labels along the bottom of the Daily Activity chart.
 const dailyAxis = (page: Page) =>
@@ -32,3 +32,9 @@ Then(
     }
   }
 );
+
+Then("the daily chart's axis starts at my first play", async ({ page }) => {
+  const first = firstPlay();
+  // The chart redraws when the new timeframe's data arrives.
+  await expect(dailyAxis(page).first()).toHaveText(format(first, "MMM yyyy"));
+});

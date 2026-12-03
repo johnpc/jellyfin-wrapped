@@ -81,6 +81,9 @@ export default defineConfig({
         JELLYFIN_SERVER_URL: FAKE_JELLYFIN,
         JELLYFIN_API_KEY: "fake-admin-key",
         PORT: BACKEND_PORT,
+        // One test user makes every request in the suite, far more than a person would in
+        // a minute, and no scenario is about the limit itself.
+        RATE_LIMIT_PER_MINUTE: "100000",
       },
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,

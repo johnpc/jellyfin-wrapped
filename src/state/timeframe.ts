@@ -3,9 +3,11 @@
 // list; every query key includes its id, so switching is instant and cached.
 
 import {
+  differenceInCalendarDays,
   endOfMonth,
   endOfYear,
   format,
+  startOfDay,
   startOfMonth,
   startOfYear,
   subMonths,
@@ -19,6 +21,8 @@ export interface TimeframeOption {
   endDate: Date;
   description: string;
 }
+
+const ALL_TIME = "all-time";
 
 export const TIMEFRAME_STORAGE_KEY = "jellyfin-wrapped-timeframe";
 
@@ -78,7 +82,41 @@ export function timeframeOptions(now: Date): TimeframeOption[] {
       description: `Full Year ${year}`,
     });
   }
+  // The start is a date long before any history; `resolveTimeframe` moves it to the first play.
+  options.push({
+    id: ALL_TIME,
+    name: "All Time",
+    startDate: new Date(2000, 0, 1),
+    endDate: now,
+    description: "Everything on record",
+  });
   return options;
+}
+
+/** All Time begins at the first play, once that is known. Other options are returned as they are. */
+export function resolveTimeframe(
+  option: TimeframeOption,
+  firstPlay: Date | null
+): TimeframeOption {
+  if (option.id !== ALL_TIME || !firstPlay) return option;
+  return {
+    ...option,
+    startDate: startOfDay(firstPlay),
+    description: `Since ${format(firstPlay, "MMM yyyy")}`,
+  };
+}
+
+const LATE_AFTER_DAYS = 14;
+
+/** Whether the history begins noticeably after the option's start, so the review looks short. */
+export function historyStartsLate(
+  option: TimeframeOption,
+  firstPlay: Date | null
+): boolean {
+  if (option.id === ALL_TIME || !firstPlay) return false;
+  return (
+    differenceInCalendarDays(firstPlay, option.startDate) > LATE_AFTER_DAYS
+  );
 }
 
 /** The option with that id, or the default when the id is unknown or missing. */
