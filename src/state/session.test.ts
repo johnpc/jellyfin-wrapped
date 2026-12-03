@@ -57,6 +57,10 @@ describe("session", () => {
 
   it("restores a persisted token, never a password", () => {
     expect(restoreSession(creds)).toEqual({ status: "signedIn", ...creds });
+    expect(restoreSession({ ...creds, issued: true })).toMatchObject({
+      status: "signedIn",
+      issued: true,
+    });
     expect(restoreSession({ serverUrl: "http://jf" })).toBe(signedOut);
     expect(restoreSession({ token: "t" })).toBe(signedOut);
     expect(restoreSession(null)).toBe(signedOut);

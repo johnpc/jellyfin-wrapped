@@ -79,4 +79,13 @@ describe("sign-in storage", () => {
     });
     expect(isRemembered()).toBe(true);
   });
+
+  it("keeps whether this app issued the token, and forgets it on sign-out", () => {
+    saveCredentials({ ...credentials, issued: true });
+    expect(loadStoredCredentials().issued).toBe(true);
+    clearCredentials();
+    expect(loadStoredCredentials().issued).toBeUndefined();
+    saveCredentials(credentials);
+    expect(loadStoredCredentials().issued).toBeUndefined();
+  });
 });

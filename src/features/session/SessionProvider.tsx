@@ -11,6 +11,7 @@ import { setActiveSession } from "@/lib/jellyfin-api";
 import { SessionContext, type SessionContextValue } from "./SessionContext";
 import {
   createClient,
+  endSession,
   SignInError,
   signInWithPassword as requestPasswordSignIn,
   signInWithToken as requestTokenSignIn,
@@ -97,7 +98,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       signInWithToken: (serverUrl, token) =>
         signIn(serverUrl, () => requestTokenSignIn(serverUrl, token)),
-      signOut: () => dispatch({ type: "SIGNED_OUT" }),
+      signOut: () => {
+        // End the session on the server only if this app started it (see `issued`).
+        if (session.status === "signedIn" && session.issued)
+          void endSession(session);
+        dispatch({ type: "SIGNED_OUT" });
+      },
     }),
     [session, client, signIn]
   );

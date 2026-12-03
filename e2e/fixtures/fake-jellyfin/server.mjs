@@ -216,6 +216,11 @@ async function handle(req, res) {
 
   const user = userFor(token);
   if (!user) return empty(res, 401);
+  // Jellyfin ends the session the token belongs to; the token stops working.
+  if (path === "/Sessions/Logout" && req.method === "POST") {
+    sessions.delete(token);
+    return empty(res, 204);
+  }
   if (path === "/Users/Me") return json(res, 200, userDto(user));
   if (path === "/Plugins") return json(res, 200, [PLUGIN]);
   if (path === "/Items") return json(res, 200, queryItems(url.searchParams));

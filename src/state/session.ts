@@ -15,6 +15,11 @@ export type SessionCredentials = {
   username?: string;
   /** Jellyfin's id for the signed-in user. Filled in by the sign-in response. */
   userId?: string;
+  /**
+   * True when this app's own password sign-in created the token, so signing out may end it
+   * on the server. A pasted token belongs to another app and is left alone.
+   */
+  issued?: boolean;
 };
 
 export type SignedOutReason = "none" | "expired" | "signedOut";
@@ -65,6 +70,7 @@ export function restoreSession(
       token: stored.token,
       username: stored.username,
       userId: stored.userId,
+      issued: stored.issued,
     };
   }
   return signedOut;

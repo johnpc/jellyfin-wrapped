@@ -33,7 +33,7 @@ Note: Vite 7 may bind `localhost` to `[::1]` only; start it with `--host 127.0.0
 
 ## Endpoints
 
-`GET /System/Info/Public`, `POST /Users/AuthenticateByName`, `GET /Users/Me`, `GET /Plugins`
+`GET /System/Info/Public`, `POST /Users/AuthenticateByName`, `POST /Sessions/Logout` (the token stops working), `GET /Users/Me`, `GET /Plugins`
 (Playback Reporting, Active), `GET /Items` (ids / includeItemTypes / parentId+recursive /
 filters=IsPlayed / minDateLastSaved / sortBy=DateCreated), `GET /Items/{id}` and
 `GET /Users/{userId}/Items/{id}`, `GET /Items/{id}/Images/Primary` (SVG; 404 for art-less

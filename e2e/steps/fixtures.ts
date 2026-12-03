@@ -9,6 +9,8 @@ export type World = {
   errors: string[];
   dialogs: string[];
   otherTab?: Page;
+  /** A session token noted during the scenario, to check with the server later. */
+  notedToken?: string;
 };
 
 export const test = base.extend<{ world: World }>({
