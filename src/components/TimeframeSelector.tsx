@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { styled } from "@stitches/react";
 import { motion } from "framer-motion";
+import { format } from "date-fns";
 import { useTimeframe } from "@/features/timeframe/useTimeframe";
+import { historyStartsLate } from "@/state/timeframe";
 
 /** Picks the review window. Both copies (splash, side nav) share the Timeframe machine. */
 const TimeframeSelector = () => {
-  const { selected, options, select } = useTimeframe();
+  const { selected, options, firstPlay, select } = useTimeframe();
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -34,6 +36,13 @@ const TimeframeSelector = () => {
         <TimeframeDescription>{selected.description}</TimeframeDescription>
         <DropdownIcon isOpen={isOpen}>▼</DropdownIcon>
       </CurrentSelection>
+      {firstPlay && historyStartsLate(selected, firstPlay) && (
+        <Hint>
+          History starts {format(firstPlay, "MMM d, yyyy")}. If that looks too
+          recent, ask the server owner to check the Playback Reporting
+          retention.
+        </Hint>
+      )}
 
       {isOpen && (
         <DropdownMenu
@@ -100,6 +109,14 @@ const TimeframeDescription = styled("small", {
   color: "rgba(255, 255, 255, 0.7)",
   fontSize: "0.8rem",
   marginTop: "2px",
+});
+
+const Hint = styled("small", {
+  display: "block",
+  color: "rgba(255, 255, 255, 0.8)",
+  fontSize: "0.75rem",
+  marginTop: "6px",
+  lineHeight: 1.3,
 });
 
 const DropdownIcon = styled("div", {

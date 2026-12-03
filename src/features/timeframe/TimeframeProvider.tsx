@@ -4,7 +4,8 @@ import {
   getCurrentTimeframe,
   setCurrentTimeframe,
 } from "@/lib/timeframe";
-import { selectTimeframe } from "@/state/timeframe";
+import { resolveTimeframe, selectTimeframe } from "@/state/timeframe";
+import { useEarliestPlay } from "@/hooks/queries/useEarliestPlay";
 import {
   TimeframeContext,
   type TimeframeContextValue,
@@ -16,21 +17,22 @@ import {
  */
 export function TimeframeProvider({ children }: { children: ReactNode }) {
   const options = generateTimeframeOptions();
-  const [selected, setSelected] = useState(getCurrentTimeframe);
-
-  const select = useCallback(
-    (id: string) => {
-      const next = selectTimeframe(options, id);
-      // The query layer reads this synchronously; set it before the re-render.
-      setCurrentTimeframe(next);
-      setSelected(next);
-    },
-    [options]
+  const [chosen, setChosen] = useState(() => getCurrentTimeframe().id);
+  const firstPlay = useEarliestPlay();
+  const selected = useMemo(
+    () => resolveTimeframe(selectTimeframe(options, chosen), firstPlay),
+    [options, chosen, firstPlay]
   );
 
+  // The query layer reads this synchronously, and children's effects run before this
+  // provider's, so it is set during render.
+  if (getCurrentTimeframe() !== selected) setCurrentTimeframe(selected);
+
+  const select = useCallback((id: string) => setChosen(id), []);
+
   const value = useMemo<TimeframeContextValue>(
-    () => ({ selected, options, select }),
-    [selected, options, select]
+    () => ({ selected, options, firstPlay, select }),
+    [selected, options, firstPlay, select]
   );
   return <TimeframeContext value={value}>{children}</TimeframeContext>;
 }

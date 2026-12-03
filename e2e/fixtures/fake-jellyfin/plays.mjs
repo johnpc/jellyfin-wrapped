@@ -179,3 +179,8 @@ export const TABLE = rows.map((r, i) => [String(i + 1), ...r]);
 
 /** Rows for one user, each as [ROWID, ...columns]. Users other than john have none. */
 export const rowsFor = (userId) => TABLE.filter((r) => r[2] === userId);
+
+/** When John's earliest play happened, "yyyy-MM-dd HH:mm:ss". */
+export const FIRST_PLAY = rowsFor(JOHN)
+  .map((r) => r[1])
+  .sort()[0];

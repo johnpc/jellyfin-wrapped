@@ -64,3 +64,29 @@ Feature: Choosing a timeframe
     And I choose last year
     And I open the "/punch-card" page
     Then the calendar shows only last year
+
+  Scenario: All Time starts at the first recorded play
+    When I open the side navigation
+    And I choose the "All Time" timeframe
+    Then the timeframe selector shows "All Time"
+    And the selector says it runs since my first play
+    And the page heading contains "You Watched 14 Movies"
+
+  Scenario: The daily chart for All Time starts at the first play
+    When I open the "/minutes-per-day" page
+    And I open the side navigation
+    And I choose the "All Time" timeframe
+    Then the daily chart's axis starts at my first play
+
+  Scenario: The activity calendar for All Time starts in the year of the first play
+    When I open the "/punch-card" page
+    And I open the side navigation
+    And I choose the "All Time" timeframe
+    Then the calendar starts in the year of my first play
+
+  Scenario: A timeframe that starts before the history says when it begins
+    When I open the side navigation
+    Then the selector says my history starts at my first play
+    When I choose the "All Time" timeframe
+    Then the selector does not mention when my history starts
+
