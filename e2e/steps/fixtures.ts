@@ -5,7 +5,11 @@ import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 import { FIRST_PLAY } from "../fixtures/fake-jellyfin/plays.mjs";
 
 /** Console/page errors collected per scenario, so steps can assert on them. */
-export type World = { errors: string[]; dialogs: string[] };
+export type World = {
+  errors: string[];
+  dialogs: string[];
+  otherTab?: Page;
+};
 
 export const test = base.extend<{ world: World }>({
   // The browser starts at the fake's fixed today and its clock then runs normally.

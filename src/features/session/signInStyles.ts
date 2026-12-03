@@ -21,6 +21,9 @@ export const StyledCard = styled(Card, {
   maxWidth: "500px",
   padding: "40px",
   backgroundColor: "rgba(255, 255, 255, 0.95)",
+  // The page's text is white for its dark background. The card is white, so text on it
+  // that sets no colour of its own (the heading, the field labels) needs a dark one.
+  color: "#1c2024",
   backdropFilter: "blur(10px)",
   border: "1px solid rgba(255, 255, 255, 0.2)",
   borderRadius: "16px",

@@ -22,6 +22,7 @@ A web application that generates personalized year-in-review statistics for your
 - 🗓️ Choose a timeframe: the last 12, 6 or 3 months, last or current month, a calendar year, or all time
 - 🔒 Secure connection to your Jellyfin server
 - 📱 Responsive design for mobile and desktop
+- 📲 Installable as an app when served over HTTPS
 
 ## Getting Started
 
@@ -208,7 +209,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## Privacy
 
-This application connects directly to your Jellyfin server and does not store any credentials or personal data on external servers. All data is processed locally in your browser.
+This application connects directly to your Jellyfin server and does not store any credentials or personal data on external servers. All data is processed locally in your browser. Your sign-in is kept for the open tab only, unless you tick **Remember me** on the sign-in form, which keeps the server, username and session token on that device. Your password is never saved.
 
 ## Demo Screenshots
 

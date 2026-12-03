@@ -6,6 +6,7 @@ import { StyledCard, SubmitButton } from "./signInStyles";
 import {
   AuthMethodToggle,
   CredentialFields,
+  RememberMeField,
   ServerUrlField,
 } from "./SignInFields";
 import { AuthTokenHelp, MixedContentHelp, PrivacyNote } from "./SignInHelp";
@@ -43,6 +44,7 @@ export default function SignInPage() {
                 <MixedContentHelp show={!form.serverUrlOverride} />
                 <AuthMethodToggle form={form} />
                 <CredentialFields form={form} />
+                <RememberMeField form={form} />
               </Flex>
 
               {form.error && (
