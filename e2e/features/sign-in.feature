@@ -56,3 +56,7 @@ Feature: Signing in to a Jellyfin server
     When I open the "/loading" page
     Then I see the loading screen finish
     And the first two pages open without asking for more data
+
+  Scenario: Every word on the sign-in form can be read
+    Given I open the sign-in page
+    Then every text on the sign-in form stands out from the card
