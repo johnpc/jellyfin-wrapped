@@ -1,11 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useTimeframeKey } from "@/features/timeframe/useTimeframe";
-import { listFavoriteActors } from "@/lib/queries";
+import { rankActors } from "@/lib/queries";
+import { useRankedPeople } from "./useRankedPeople";
 
-export function useFavoriteActors() {
-  const timeframe = useTimeframeKey();
-  return useQuery({
-    queryKey: ["favoriteActors", timeframe],
-    queryFn: listFavoriteActors,
-  });
-}
+export const useFavoriteActors = () =>
+  useRankedPeople("favoriteActors", rankActors);

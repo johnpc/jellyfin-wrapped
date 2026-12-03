@@ -1,6 +1,4 @@
 import { BaseItemPerson } from "@jellyfin/sdk/lib/generated-client";
-import { listMovies } from "./movies";
-import { listShows } from "./shows";
 import { SimpleItemDto } from "./types";
 
 export type RankedPerson = {
@@ -15,13 +13,13 @@ export type RankedPerson = {
  * The people credited on what was watched, most titles first. `accept` picks which credits
  * count (performers, directors, ...). A title counts once however often someone is credited
  * on it, and someone needs at least two titles to rank, so one watch is not a "favorite".
+ * Pure: the callers pass in the movies and shows they already have.
  */
-export const listRankedPeople = async (
+export function rankPeople(
+  movies: SimpleItemDto[],
+  shows: SimpleItemDto[],
   accept: (person: BaseItemPerson) => boolean
-): Promise<RankedPerson[]> => {
-  const movies = await listMovies();
-  const shows = (await listShows()).map((show) => show.item);
-
+): RankedPerson[] {
   const byName = new Map<string, RankedPerson>();
   const add = (item: SimpleItemDto, kind: "seenInMovies" | "seenInShows") => {
     const seenHere = new Set<string>();
@@ -50,4 +48,4 @@ export const listRankedPeople = async (
   return Array.from(byName.values())
     .filter((person) => person.count > 1)
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-};
+}

@@ -1,4 +1,8 @@
-import { listRankedPeople, type RankedPerson } from "./people";
+import type { SimpleItemDto } from "./types";
+import { rankPeople, type RankedPerson } from "./people";
 
-export const listFavoriteDirectors = (): Promise<RankedPerson[]> =>
-  listRankedPeople((person) => person.Type === "Director");
+export const rankDirectors = (
+  movies: SimpleItemDto[],
+  shows: SimpleItemDto[]
+): RankedPerson[] =>
+  rankPeople(movies, shows, (person) => person.Type === "Director");
