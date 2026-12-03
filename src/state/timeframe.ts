@@ -22,7 +22,7 @@ export interface TimeframeOption {
   description: string;
 }
 
-const ALL_TIME = "all-time";
+export const ALL_TIME = "all-time";
 
 export const TIMEFRAME_STORAGE_KEY = "jellyfin-wrapped-timeframe";
 
