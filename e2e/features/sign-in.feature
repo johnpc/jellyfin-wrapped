@@ -48,6 +48,14 @@ Feature: Signing in to a Jellyfin server
     When I open the app in another tab
     Then the other tab shows my Top 10
 
+  Scenario: Without Remember me, signing in on another tab keeps this tab signed in
+    Given I open the sign-in page
+    When I sign in as "john" with password "wrapped"
+    Then I see the loading screen finish
+    When I open the app in another tab
+    And I sign in as "john" with password "wrapped" on the other tab
+    Then this browser's sign-in is still accepted
+
   Scenario: Signing in on a second browser keeps the first one signed in
     Given I open the sign-in page
     When I sign in as "john" with password "wrapped"

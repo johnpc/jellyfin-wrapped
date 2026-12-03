@@ -26,15 +26,19 @@ Given("my stored token has been revoked", async ({ page }) => {
   );
 });
 
+async function signIn(page: Page, user: string, password: string) {
+  // Without a JELLYFIN_SERVER_URL baked into the build the form asks for the server.
+  const serverUrl = page.locator("#server-url");
+  if (await serverUrl.isVisible()) await serverUrl.fill(FAKE_JELLYFIN);
+  await page.fill("#username", user);
+  await page.fill("#password", password);
+  await page.getByRole("button", { name: "Connect to Server" }).click();
+}
+
 When(
   "I sign in as {string} with password {string}",
   async ({ page }, user: string, password: string) => {
-    // Without a JELLYFIN_SERVER_URL baked into the build the form asks for the server.
-    const serverUrl = page.locator("#server-url");
-    if (await serverUrl.isVisible()) await serverUrl.fill(FAKE_JELLYFIN);
-    await page.fill("#username", user);
-    await page.fill("#password", password);
-    await page.getByRole("button", { name: "Connect to Server" }).click();
+    await signIn(page, user, password);
   }
 );
 
@@ -99,6 +103,16 @@ When("I open the app in another tab", async ({ page, world }) => {
   world.otherTab = await page.context().newPage();
   await world.otherTab.goto("/TopTen");
 });
+
+When(
+  "I sign in as {string} with password {string} on the other tab",
+  async ({ world }, user: string, password: string) => {
+    const tab = otherTab(world);
+    await expect(tab).toHaveURL(/\/configure$/);
+    await signIn(tab, user, password);
+    await expect(tab).toHaveURL(/\/loading$/);
+  }
+);
 
 Then("the other tab asks me to sign in", async ({ world }) => {
   await expect(otherTab(world)).toHaveURL(/\/configure$/);
