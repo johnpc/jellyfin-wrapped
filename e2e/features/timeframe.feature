@@ -44,6 +44,16 @@ Feature: Choosing a timeframe
     And I choose the "Last 12 Months" timeframe
     Then the page heading contains "You Watched 14 Movies"
 
+  Scenario: Every page says which timeframe it covers
+    Then the page says it covers "Last 12 Months · Nov 15, 2025 – Nov 15, 2026"
+    When I open the side navigation
+    And I choose the "Last Month" timeframe
+    Then the page says it covers "Last Month · Oct 1 – 31, 2026"
+
+  Scenario: The summary says it once, in its own card
+    When I open the "/summary" page
+    Then the page does not repeat the timeframe above its card
+
   Scenario: The activity calendar follows the timeframe
     When I open the "/punch-card" page
     And I open the side navigation

@@ -7,6 +7,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { styled } from "@stitches/react";
 import { storyPosition } from "@/state/story";
 import { useStoryKeyboard } from "@/hooks/useStoryKeyboard";
+import { useTimeframe } from "@/features/timeframe/useTimeframe";
+import { formatTimeframeLabel } from "@/lib/timeframe";
 
 interface PageContainerProps {
   children: ReactNode;
@@ -17,6 +19,9 @@ interface PageContainerProps {
   shareCard?: ReactNode;
   // False on pages with nothing to share.
   shareable?: boolean;
+  // Show the selected timeframe, with its dates, at the top of the page. A page that already
+  // shows it in its own card turns this off.
+  showTimeframe?: boolean;
 }
 
 // Room for the floating menu button (20px from the top, 40px tall).
@@ -32,7 +37,9 @@ const PageContainer = ({
   shareRef,
   shareCard,
   shareable = true,
+  showTimeframe = true,
 }: PageContainerProps) => {
+  const { selected } = useTimeframe();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const position = storyPosition(pathname);
@@ -64,6 +71,19 @@ const PageContainer = ({
           paddingBottom: "5rem",
         }}
       >
+        {showTimeframe && (
+          <p
+            data-testid="timeframe-label"
+            style={{
+              margin: 0,
+              padding: "0.5rem 1rem 0",
+              textAlign: "center",
+              fontSize: "0.9375rem",
+            }}
+          >
+            {formatTimeframeLabel(selected)}
+          </p>
+        )}
         {children}
       </div>
       {card && (
