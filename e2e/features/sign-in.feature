@@ -29,6 +29,33 @@ Feature: Signing in to a Jellyfin server
     And I reload the page
     Then the page heading contains "You Watched 14 Movies"
 
+  Scenario: Remember me is off until I tick it
+    Given I open the sign-in page
+    Then "Remember me" is not ticked
+
+  Scenario: Without Remember me, another tab asks me to sign in again
+    Given I open the sign-in page
+    When I sign in as "john" with password "wrapped"
+    Then I see the loading screen finish
+    When I open the app in another tab
+    Then the other tab asks me to sign in
+
+  Scenario: With Remember me, another tab is already signed in
+    Given I open the sign-in page
+    And I tick "Remember me"
+    When I sign in as "john" with password "wrapped"
+    Then I see the loading screen finish
+    When I open the app in another tab
+    Then the other tab shows my Top 10
+
+  Scenario: Without Remember me, signing in on another tab keeps this tab signed in
+    Given I open the sign-in page
+    When I sign in as "john" with password "wrapped"
+    Then I see the loading screen finish
+    When I open the app in another tab
+    And I sign in as "john" with password "wrapped" on the other tab
+    Then this browser's sign-in is still accepted
+
   Scenario: Signing in on a second browser keeps the first one signed in
     Given I open the sign-in page
     When I sign in as "john" with password "wrapped"
@@ -56,3 +83,7 @@ Feature: Signing in to a Jellyfin server
     When I open the "/loading" page
     Then I see the loading screen finish
     And the first two pages open without asking for more data
+
+  Scenario: Every word on the sign-in form can be read
+    Given I open the sign-in page
+    Then every text on the sign-in form stands out from the card

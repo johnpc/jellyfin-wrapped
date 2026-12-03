@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { selectTimeframe, timeframeOptions } from "./timeframe";
+import {
+  historyStartsLate,
+  resolveTimeframe,
+  selectTimeframe,
+  timeframeOptions,
+} from "./timeframe";
 
 const now = new Date(2026, 10, 27, 12); // 27 Nov 2026
 
@@ -25,6 +30,7 @@ describe("timeframe", () => {
       "year-2025",
       "year-2024",
       "year-2023",
+      "all-time",
     ]);
     const lastMonth = selectTimeframe(options, "last-month");
     expect(lastMonth.startDate).toEqual(new Date(2026, 9, 1));
@@ -41,5 +47,53 @@ describe("timeframe", () => {
     expect(selectTimeframe(options, null)).toBe(options[0]);
     expect(selectTimeframe(options, undefined)).toBe(options[0]);
     expect(selectTimeframe(options, "current-month").id).toBe("current-month");
+  });
+
+  describe("All Time", () => {
+    const allTime = selectTimeframe(options, "all-time");
+
+    it("is everything on record, ending now", () => {
+      expect(allTime).toMatchObject({
+        name: "All Time",
+        description: "Everything on record",
+        endDate: now,
+      });
+      expect(allTime.startDate.getFullYear()).toBeLessThan(2010);
+    });
+
+    it("starts at the first play once it is known", () => {
+      const resolved = resolveTimeframe(allTime, new Date(2025, 11, 2, 18, 30));
+      expect(resolved.startDate).toEqual(new Date(2025, 11, 2));
+      expect(resolved.endDate).toEqual(now);
+      expect(resolved.description).toBe("Since Dec 2025");
+    });
+
+    it("stays as it is while the first play is unknown", () => {
+      expect(resolveTimeframe(allTime, null)).toBe(allTime);
+    });
+
+    it("leaves every other timeframe alone", () => {
+      const year = selectTimeframe(options, "year-2024");
+      expect(resolveTimeframe(year, new Date(2025, 11, 2))).toBe(year);
+    });
+  });
+
+  describe("history starting late", () => {
+    const last12 = selectTimeframe(options, "last-12-months"); // from 27 Nov 2025
+
+    it("is true when the first play is over two weeks after the start", () => {
+      expect(historyStartsLate(last12, new Date(2025, 11, 12))).toBe(true);
+    });
+
+    it("is false within two weeks, or with nothing known", () => {
+      expect(historyStartsLate(last12, new Date(2025, 11, 11))).toBe(false);
+      expect(historyStartsLate(last12, new Date(2024, 0, 1))).toBe(false);
+      expect(historyStartsLate(last12, null)).toBe(false);
+    });
+
+    it("never applies to All Time, which starts at the first play", () => {
+      const allTime = selectTimeframe(options, "all-time");
+      expect(historyStartsLate(allTime, new Date(2025, 11, 12))).toBe(false);
+    });
   });
 });

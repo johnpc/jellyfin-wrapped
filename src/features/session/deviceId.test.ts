@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDeviceId } from "./deviceId";
 import { createClient } from "./jellyfinClient";
-import { clearCredentials } from "./sessionStorage";
+import { clearCredentials, setRemembered } from "./sessionStorage";
 
 describe("getDeviceId", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -19,7 +22,24 @@ describe("getDeviceId", () => {
   it("differs between browsers", () => {
     const first = getDeviceId();
     localStorage.clear(); // a browser that has never run the app
+    sessionStorage.clear();
     expect(getDeviceId()).not.toBe(first);
+  });
+
+  it("is kept in this tab while the sign-in is not remembered", () => {
+    const id = getDeviceId();
+    expect(sessionStorage.getItem("jellyfinwrapped_device_id")).toBe(id);
+    expect(localStorage.getItem("jellyfinwrapped_device_id")).toBeNull();
+    sessionStorage.clear(); // another tab
+    expect(getDeviceId()).not.toBe(id);
+  });
+
+  it("is kept on the device when the sign-in is remembered", () => {
+    setRemembered(true);
+    const id = getDeviceId();
+    expect(localStorage.getItem("jellyfinwrapped_device_id")).toBe(id);
+    sessionStorage.clear(); // another tab
+    expect(getDeviceId()).toBe(id);
   });
 
   it("survives signing out", () => {
@@ -46,12 +66,24 @@ describe("getDeviceId", () => {
   });
 
   it("is what the Jellyfin client identifies itself with", () => {
-    // The client is configured once, when the module loads.
     const api = createClient(
       { serverUrl: "http://jf", token: "t" },
       () => undefined
     );
     expect(api.deviceInfo.id).not.toBe("Jellyfin-Wrapped");
-    expect(api.deviceInfo.id).toMatch(/^[0-9a-f]{32}$/);
+    expect(api.deviceInfo.id).toBe(getDeviceId());
+  });
+
+  it("follows Remember me when the client is made", () => {
+    const perTab = getDeviceId();
+    setRemembered(true);
+    const api = createClient(
+      { serverUrl: "http://jf", token: "t" },
+      () => undefined
+    );
+    expect(api.deviceInfo.id).not.toBe(perTab);
+    expect(api.deviceInfo.id).toBe(
+      localStorage.getItem("jellyfinwrapped_device_id")
+    );
   });
 });
