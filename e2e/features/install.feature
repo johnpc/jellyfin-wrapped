@@ -1,7 +1,7 @@
 @install
 Feature: Installing the app
   The app can be installed on a phone or desktop and then opens without a network.
-  Only the app itself is kept for that, never settings or playback data.
+  Only the app itself is kept for that, never keys, tokens or playback data.
 
   Scenario: The browser is told how to install the app
     When I open the sign-in page

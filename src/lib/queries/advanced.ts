@@ -2,7 +2,6 @@ import { getItemsApi } from "@jellyfin/sdk/lib/utils/api";
 import { getAuthenticatedJellyfinApi } from "../jellyfin-api";
 import {
   getCurrentUserId,
-  getResolvedStartDate,
   getStartDate,
   getEndDate,
   formatDateForSql,
@@ -12,8 +11,13 @@ import {
 import { getItemDtosByIds } from "./items";
 import { SimpleItemDto, UnfinishedShowDto } from "./types";
 import { isWholeMonth } from "../months";
+import { getCurrentTimeframe } from "../timeframe";
+import { resolveTimeframe } from "@/state/timeframe";
 
-export const getMonthlyShowStats = async (): Promise<
+/** `firstPlay`: the day of the first play, so All Time starts there (see `resolveTimeframe`). */
+export const getMonthlyShowStats = async (
+  firstPlay: Date | null
+): Promise<
   {
     month: Date;
     topShow: {
@@ -150,7 +154,7 @@ export const getMonthlyShowStats = async (): Promise<
   });
 
   // A month the timeframe only partly covers would be ranked on part of its viewing.
-  const firstDay = await getResolvedStartDate();
+  const firstDay = resolveTimeframe(getCurrentTimeframe(), firstPlay).startDate;
   return monthlyStats
     .filter((stat) => isWholeMonth(stat.month, firstDay, getEndDate()))
     .sort((a, b) => b.month.getTime() - a.month.getTime());

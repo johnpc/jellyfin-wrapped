@@ -106,6 +106,15 @@ When("I hide the first movie", async ({ page }) => {
   await page.locator("svg.lucide-trash-2").first().click();
 });
 
+Then(
+  "the page heading is described by {string}",
+  async ({ page }, label: string) => {
+    await expect(
+      page.getByRole("heading", { level: 1 }).first()
+    ).toHaveAccessibleDescription(label);
+  }
+);
+
 Then("the page says it covers {string}", async ({ page }, label: string) => {
   await expect(page.getByTestId("timeframe-label")).toHaveText(label);
 });

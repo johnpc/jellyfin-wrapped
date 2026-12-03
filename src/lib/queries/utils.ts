@@ -1,5 +1,4 @@
 import { addDays, format, isSameDay, isValid, parseISO } from "date-fns";
-import { resolveTimeframe } from "@/state/timeframe";
 import { getCurrentTimeframe } from "../timeframe";
 import {
   getActiveCredentials,
@@ -131,12 +130,4 @@ export const getEarliestPlayDate = async (): Promise<Date | null> => {
   // Stamps read "yyyy-MM-dd HH:mm:ss.fffffff"; the day is all that is needed.
   const day = parseISO(String(data.results[0]?.[0] ?? "").slice(0, 10));
   return isValid(day) ? day : null;
-};
-
-/** The selected timeframe's first day; for All Time, the day of the first play. */
-export const getResolvedStartDate = async (): Promise<Date> => {
-  const timeframe = getCurrentTimeframe();
-  const firstPlay =
-    timeframe.id === "all-time" ? await getEarliestPlayDate() : null;
-  return resolveTimeframe(timeframe, firstPlay).startDate;
 };

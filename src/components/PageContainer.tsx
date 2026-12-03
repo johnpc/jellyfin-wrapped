@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import { useId, type ReactNode, type RefObject } from "react";
 import { ShareButton } from "@/components/ShareButton";
 import { OFFSCREEN } from "@/lib/share-constants";
 import { usePageShareCapture } from "@/hooks/usePageShareCapture";
@@ -9,6 +9,7 @@ import { storyPosition } from "@/state/story";
 import { useStoryKeyboard } from "@/hooks/useStoryKeyboard";
 import { useTimeframe } from "@/features/timeframe/useTimeframe";
 import { formatTimeframeLabel } from "@/lib/timeframe";
+import { useDescribedHeading } from "@/hooks/useDescribedHeading";
 
 interface PageContainerProps {
   children: ReactNode;
@@ -52,6 +53,8 @@ const PageContainer = ({
     shareRef,
     shareCard,
   });
+  const labelId = useId();
+  useDescribedHeading(pageRef, showTimeframe ? labelId : undefined);
 
   return (
     <Box
@@ -73,6 +76,7 @@ const PageContainer = ({
       >
         {showTimeframe && (
           <p
+            id={labelId}
             data-testid="timeframe-label"
             style={{
               margin: 0,

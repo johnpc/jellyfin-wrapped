@@ -46,6 +46,7 @@ Feature: Choosing a timeframe
 
   Scenario: Every page says which timeframe it covers
     Then the page says it covers "Last 12 Months · Nov 15, 2025 – Nov 15, 2026"
+    And the page heading is described by "Last 12 Months · Nov 15, 2025 – Nov 15, 2026"
     When I open the side navigation
     And I choose the "Last Month" timeframe
     Then the page says it covers "Last Month · Oct 1 – 31, 2026"
