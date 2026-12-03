@@ -185,3 +185,19 @@ Then("the calendar month labels keep apart", async ({ page }) => {
   // About a space, at the labels' size.
   expect(gaps.filter((g) => g.gap < 3)).toEqual([]);
 });
+
+Then(
+  "every text on the sign-in form stands out from the card",
+  async ({ page }) => {
+    await expect(
+      page.getByRole("button", { name: "Connect to Server" })
+    ).toBeVisible();
+    const found = await contrasts(
+      page,
+      "form h1, form label, form p, form span"
+    );
+    // The heading, its subtitle, the field labels and their help text.
+    expect(found.length).toBeGreaterThanOrEqual(8);
+    expect(found.filter((f) => f.ratio < 4.5)).toEqual([]);
+  }
+);
