@@ -29,16 +29,16 @@ changing anything.
 
 ## Quality gates (`npm run quality`; CI runs the same script)
 
-| Gate            | Rule                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| Typecheck       | `tsc -b` over app, node and e2e configs, zero errors                                      |
-| Lint            | eslint (typescript-eslint type-checked, react-hooks), zero findings                       |
-| Format          | prettier clean                                                                            |
-| Unit tests      | vitest; `src/state/**` at 100% lines/functions                                            |
-| State machines  | `docs/state-machines.md` is live (see above)                                              |
-| No real content | `src/` and `e2e/` never mention the maintainer's server, credentials or LAN addresses     |
-| Build           | `vite build`                                                                              |
-| Acceptance      | every Gherkin scenario in `e2e/features/` passes on the production build (`vite preview`) |
+| Gate            | Rule                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| Typecheck       | `tsc -b` over app, node and e2e configs, zero errors                                          |
+| Lint            | eslint (typescript-eslint type-checked, react-hooks), zero findings                           |
+| Format          | prettier clean                                                                                |
+| Unit tests      | vitest; `src/state/**` at 100% lines/functions                                                |
+| State machines  | `docs/state-machines.md` is live (see above)                                                  |
+| No real content | `src/` and `e2e/` match nothing in `REAL_CONTENT_PATTERN` (a CI secret, kept out of the repo) |
+| Build           | `vite build`                                                                                  |
+| Acceptance      | every Gherkin scenario in `e2e/features/` passes on the production build (`vite preview`)     |
 
 ### There is no such thing as a flaky test
 
