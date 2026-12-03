@@ -1,16 +1,24 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { styled } from "@stitches/react";
 import { motion } from "framer-motion";
 import TimeframeSelector from "./TimeframeSelector";
 import { STORY } from "@/state/story";
 import { useSession } from "@/features/session/useSession";
+import { useCloseOnEscape } from "@/hooks/useCloseOnEscape";
 
 const Navigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { signOut } = useSession();
   const [isOpen, setIsOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  // Closing from the keyboard puts the focus back on the button that opened the menu.
+  const close = useCallback(() => {
+    setIsOpen(false);
+    toggleRef.current?.focus();
+  }, []);
+  useCloseOnEscape(isOpen, close);
 
   // Don't show navigation on splash or configuration pages
   if (location.pathname === "/" || location.pathname === "/configure") {
@@ -26,7 +34,12 @@ const Navigation = () => {
 
   return (
     <>
-      <NavToggle onClick={toggleNav} aria-label="Menu" aria-expanded={isOpen}>
+      <NavToggle
+        ref={toggleRef}
+        onClick={toggleNav}
+        aria-label="Menu"
+        aria-expanded={isOpen}
+      >
         {isOpen ? "✕" : "☰"}
       </NavToggle>
 
@@ -38,9 +51,9 @@ const Navigation = () => {
         animate={{ x: isOpen ? 0 : "-100%" }}
         transition={{ duration: 0.3 }}
       >
+        {/* The Menu button above becomes the menu's close button. */}
         <NavHeader>
           <NavTitle>Jellyfin Wrapped</NavTitle>
-          <CloseButton onClick={toggleNav}>✕</CloseButton>
         </NavHeader>
 
         <TimeframeContainer>
@@ -96,9 +109,10 @@ const SideNav = styled("nav", {
 
 const NavHeader = styled("div", {
   display: "flex",
-  justifyContent: "space-between",
   alignItems: "center",
-  padding: "0 20px 20px",
+  minHeight: "40px",
+  // Clear of the Menu button (20px from the left, 40px wide), which stays on top.
+  padding: "0 20px 20px 72px",
   borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
   marginBottom: "20px",
 });
@@ -112,23 +126,10 @@ const TimeframeContainer = styled("div", {
 const NavTitle = styled("h2", {
   color: "#FFD700",
   margin: 0,
-  fontSize: "1.5rem",
+  // One line beside the Menu button.
+  fontSize: "1.25rem",
+  whiteSpace: "nowrap",
   fontWeight: "bold",
-});
-
-const CloseButton = styled("button", {
-  background: "none",
-  border: "none",
-  color: "white",
-  fontSize: "1.5rem",
-  cursor: "pointer",
-  padding: "5px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  "&:hover": {
-    color: "#FFD700",
-  },
 });
 
 const NavList = styled("ul", {

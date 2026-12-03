@@ -21,3 +21,13 @@ Feature: Side navigation
   @phone
   Scenario: The menu button never covers page text
     Then the menu button covers no text on any story page
+
+  Scenario: The open menu's title is not under the menu button
+    When I open the side navigation
+    Then the menu button covers nothing in the open menu
+
+  Scenario: Escape closes the menu
+    When I open the side navigation
+    And I press "Escape"
+    Then the side navigation is closed
+    And the menu button has the focus
