@@ -9,6 +9,8 @@ interface ActorCardProps {
   details: BaseItemPerson;
   seenInMovies: SimpleItemDto[];
   seenInShows: SimpleItemDto[];
+  // What the card says about the count. Defaults to "You watched {name} {count} times".
+  summary?: string;
 }
 
 export function ActorCard({
@@ -17,6 +19,7 @@ export function ActorCard({
   details,
   seenInMovies,
   seenInShows,
+  summary = `You watched ${name} ${count} times`,
 }: ActorCardProps) {
   const imageUrl = useItemImageUrl(details.Id);
 
@@ -38,9 +41,7 @@ export function ActorCard({
         <h3 className="font-semibold text-lg">{name}</h3>
         {count > 0 && (
           <>
-            <p className="text-sm text-muted-foreground">
-              You watched {name} {count} times
-            </p>
+            <p className="text-sm text-muted-foreground">{summary}</p>
             <ul>
               {[...seenInMovies, ...seenInShows].map((itemDto) => (
                 <li key={itemDto.id ?? itemDto.name}>{itemDto.name}</li>

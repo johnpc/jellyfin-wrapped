@@ -4,6 +4,7 @@ import { useFirstWatched } from "./queries/useFirstWatched";
 import { useMovies } from "./queries/useMovies";
 import { useShows } from "./queries/useShows";
 import { useFavoriteActors } from "./queries/useFavoriteActors";
+import { useFavoriteDirectors } from "./queries/useFavoriteDirectors";
 import { useAudio } from "./queries/useAudio";
 import { useLiveTvChannels } from "./queries/useLiveTvChannels";
 import { useUnfinishedShows } from "./queries/useUnfinishedShows";
@@ -27,6 +28,10 @@ export function usePrefetch(): PrefetchProgress {
     { message: "Counting your movies...", query: useMovies() },
     { message: "Counting your shows...", query: useShows() },
     { message: "Finding your favorite actors...", query: useFavoriteActors() },
+    {
+      message: "Finding your favorite directors...",
+      query: useFavoriteDirectors(),
+    },
     { message: "Listening to your music...", query: useAudio() },
     { message: "Checking live TV...", query: useLiveTvChannels() },
     { message: "Finding unfinished shows...", query: useUnfinishedShows() },

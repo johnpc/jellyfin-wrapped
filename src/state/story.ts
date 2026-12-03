@@ -13,6 +13,7 @@ export const STORY: readonly StoryPage[] = [
   { path: "/audio", name: "Music" },
   { path: "/music-videos", name: "Music Videos" },
   { path: "/actors", name: "Favorite Actors" },
+  { path: "/directors", name: "Favorite Directors" },
   { path: "/genres", name: "Genres" },
   { path: "/tv", name: "Live TV" },
   { path: "/critically-acclaimed", name: "Critically Acclaimed" },

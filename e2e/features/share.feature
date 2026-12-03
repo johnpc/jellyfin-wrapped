@@ -29,6 +29,12 @@ Feature: Share a page as an image
     And the image was drawn from the "New This Year" card
     And no word in the image is broken across lines
 
+  Scenario: Favorite Directors shares its own card
+    When I open the "/directors" page
+    And I tap the Share button
+    Then the share preview shows a 9:16 image
+    And the image was drawn from the "Your Favorite Directors" card
+
   Scenario: The preview closes and the page can be shared again
     When I open the "/audio" page
     And I tap the Share button

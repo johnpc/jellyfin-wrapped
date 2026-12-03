@@ -29,6 +29,7 @@ Feature: The wrapped story
       | /audio                | You Listened to 8 Songs                 |
       | /music-videos         | You Listened to 2 Music Videos          |
       | /actors               | Your Favorite Actors                    |
+      | /directors            | Your Favorite Directors                 |
       | /genres               | Your Top Genre                          |
       | /tv                   | You Watched 1 Live TV Channels          |
       | /critically-acclaimed | Critically Acclaimed Content You Watched |
@@ -88,3 +89,9 @@ Feature: The wrapped story
     And "Pia Sorel" is a favorite actor, counted 2 times
     And "Mara Vell" is not a favorite actor
     And "Otto Brandt" is not a favorite actor
+
+  Scenario: Favorite Directors counts only direction
+    When I open the "/directors" page
+    Then "Mara Vell" is a favorite director, counted 3 times
+    And "Ada Quill" is not a favorite director
+    And "Otto Brandt" is not a favorite director

@@ -9,6 +9,7 @@ const STORY_NAMES = [
   "Music",
   "Music Videos",
   "Favorite Actors",
+  "Favorite Directors",
   "Genres",
   "Live TV",
   "Critically Acclaimed",
