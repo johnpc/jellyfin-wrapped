@@ -100,3 +100,15 @@ Then(
 When("I hide the first movie", async ({ page }) => {
   await page.locator("svg.lucide-trash-2").first().click();
 });
+
+Then("the page says it covers {string}", async ({ page }, label: string) => {
+  await expect(page.getByTestId("timeframe-label")).toHaveText(label);
+});
+
+Then(
+  "the page does not repeat the timeframe above its card",
+  async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
+    await expect(page.getByTestId("timeframe-label")).toHaveCount(0);
+  }
+);

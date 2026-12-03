@@ -34,7 +34,11 @@ export default function SummaryPage() {
     );
 
   return (
-    <PageContainer backgroundColor="var(--indigo-8)" shareRef={cardRef}>
+    <PageContainer
+      backgroundColor="var(--indigo-8)"
+      shareRef={cardRef}
+      showTimeframe={false}
+    >
       <Container size="1" p="4">
         <VisuallyHidden asChild>
           <h1>Your summary: {timeframe.name}</h1>
