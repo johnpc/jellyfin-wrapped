@@ -22,7 +22,7 @@ export function MovieCard({
   const imageUrl = useItemImageUrl(item.imageId ?? item.id);
 
   return (
-    <div className="bg-card rounded-lg shadow-lg overflow-hidden">
+    <div className="bg-card text-card-foreground rounded-lg shadow-lg overflow-hidden">
       <div className="aspect-2/3 relative">
         <Poster
           src={imageUrl}

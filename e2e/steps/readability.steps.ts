@@ -201,3 +201,17 @@ Then(
     expect(found.filter((f) => f.ratio < 4.5)).toEqual([]);
   }
 );
+
+Then(
+  "every text on the first card stands out from the card",
+  async ({ page }) => {
+    const card = page.locator(".bg-card").first();
+    await expect(card).toBeVisible();
+    const found = (
+      await contrasts(page, ".bg-card h3, .bg-card p, .bg-card li")
+    ).slice(0, 6);
+    // At least the title and the line under it.
+    expect(found.length).toBeGreaterThanOrEqual(2);
+    expect(found.filter((f) => f.ratio < 4.5)).toEqual([]);
+  }
+);
