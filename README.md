@@ -205,7 +205,7 @@ docker push mrorbitman/jellyfin-wrapped:latest
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers what review asks for, [TESTING.md](TESTING.md) how to test, and [AGENTS.md](AGENTS.md) the full working rules.
 
 ## Privacy
 
