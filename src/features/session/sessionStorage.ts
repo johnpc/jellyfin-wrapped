@@ -6,6 +6,7 @@ const KEYS = {
   token: "jellyfinAuthToken",
   username: "jellyfinUsername",
   userId: "jellyfinwrapped_current_user",
+  issued: "jellyfinwrapped_token_issued",
   // Older versions kept the password here. It is removed on sight and never written.
   legacyPassword: "jellyfinPassword",
 } as const;
@@ -17,6 +18,7 @@ const CREDENTIAL_KEYS = [
   KEYS.token,
   KEYS.username,
   KEYS.userId,
+  KEYS.issued,
 ];
 
 const readFrom = (storage: Storage, key: string): string | undefined => {
@@ -77,6 +79,7 @@ export function loadStoredCredentials(): Partial<SessionCredentials> {
     token: read(KEYS.token),
     username: read(KEYS.username),
     userId: read(KEYS.userId),
+    issued: read(KEYS.issued) === "1" || undefined,
   };
 }
 
@@ -85,6 +88,7 @@ export function saveCredentials(credentials: SessionCredentials): void {
   write(KEYS.token, credentials.token);
   write(KEYS.username, credentials.username);
   write(KEYS.userId, credentials.userId);
+  write(KEYS.issued, credentials.issued ? "1" : undefined);
   write(KEYS.legacyPassword, undefined);
 }
 
@@ -92,6 +96,7 @@ export function saveCredentials(credentials: SessionCredentials): void {
 export function clearCredentials(): void {
   write(KEYS.token, undefined);
   write(KEYS.userId, undefined);
+  write(KEYS.issued, undefined);
   write(KEYS.legacyPassword, undefined);
 }
 

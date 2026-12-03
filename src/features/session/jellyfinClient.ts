@@ -58,6 +58,7 @@ export async function signInWithPassword(
       token,
       username,
       userId: response.data.User?.Id ?? undefined,
+      issued: true,
     };
   } catch (error) {
     if (error instanceof SignInError) throw error;
@@ -89,4 +90,18 @@ function httpStatus(error: unknown): number | undefined {
   if (typeof error !== "object" || error === null) return undefined;
   const response = (error as { response?: { status?: unknown } }).response;
   return typeof response?.status === "number" ? response.status : undefined;
+}
+
+/**
+ * Ends the session on the server, so its token stops working anywhere it was kept. Best
+ * effort: offline, or with a server that already ended it, there is nothing more to do.
+ */
+export async function endSession(
+  credentials: Pick<SessionCredentials, "serverUrl" | "token">
+): Promise<void> {
+  const { getSessionApi } = await import("@jellyfin/sdk/lib/utils/api");
+  const api = jellyfin().createApi(credentials.serverUrl, credentials.token);
+  await getSessionApi(api)
+    .reportSessionEnded()
+    .catch(() => undefined);
 }

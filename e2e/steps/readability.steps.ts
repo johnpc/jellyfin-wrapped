@@ -27,16 +27,17 @@ const settled = (page: Page) =>
   );
 
 /** Text on the page that the floating menu button sits on top of. */
-const textUnderMenu = (page: Page) =>
-  page.evaluate(() => {
+const textUnderMenu = (page: Page, inOpenMenu = false) =>
+  page.evaluate((inOpenMenu) => {
     const menu = document.querySelector('button[aria-label="Menu"]')!;
     const button = menu.getBoundingClientRect();
-    const skip =
-      'button[aria-label="Menu"], [data-testid="side-nav"], [data-testid="story-nav"], [aria-hidden]';
-    const walker = document.createTreeWalker(
-      document.body,
-      NodeFilter.SHOW_TEXT
-    );
+    const skip = inOpenMenu
+      ? 'button[aria-label="Menu"], [aria-hidden]'
+      : 'button[aria-label="Menu"], [data-testid="side-nav"], [data-testid="story-nav"], [aria-hidden]';
+    const root = inOpenMenu
+      ? document.querySelector('[data-testid="side-nav"]')!
+      : document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const covered: string[] = [];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node.textContent?.trim();
@@ -58,7 +59,7 @@ const textUnderMenu = (page: Page) =>
       if (hit) covered.push(text);
     }
     return covered;
-  });
+  }, inOpenMenu);
 
 Then("the menu button covers no text on any story page", async ({ page }) => {
   await page.goto("/TopTen");
@@ -215,3 +216,11 @@ Then(
     expect(found.filter((f) => f.ratio < 4.5)).toEqual([]);
   }
 );
+
+Then("the menu button covers nothing in the open menu", async ({ page }) => {
+  // The menu slides in; check once it is all the way in.
+  await expect
+    .poll(async () => (await page.getByTestId("side-nav").boundingBox())?.x)
+    .toBe(0);
+  expect(await textUnderMenu(page, true)).toEqual([]);
+});

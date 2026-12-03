@@ -61,6 +61,10 @@ Then("the side navigation is closed", async ({ page }) => {
   );
 });
 
+Then("the menu button has the focus", async ({ page }) => {
+  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+});
+
 Then("there is no menu button", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
 });

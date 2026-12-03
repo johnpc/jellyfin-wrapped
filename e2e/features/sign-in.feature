@@ -78,6 +78,24 @@ Feature: Signing in to a Jellyfin server
     Then I am on the "/configure" page
     And no session token is stored
 
+  Scenario: Signing out ends the session this app signed in to
+    Given I open the sign-in page
+    When I sign in as "john" with password "wrapped"
+    Then I see the loading screen finish
+    When I note my session token
+    And I open the side navigation
+    And I click "Sign out"
+    Then the server no longer accepts that token
+
+  Scenario: Signing out of a session it did not start leaves the token working
+    Given I am signed in as "john"
+    And I open the "/TopTen" page
+    When I note my session token
+    And I open the side navigation
+    And I click "Sign out"
+    Then I am on the "/configure" page
+    And the server still accepts that token
+
   Scenario: The first pages are ready when loading finishes
     Given I am signed in as "john"
     When I open the "/loading" page

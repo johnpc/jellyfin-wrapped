@@ -104,4 +104,49 @@ describe("SessionProvider", () => {
     expect(localStorage.getItem("jellyfinServerUrl")).toBe("http://jf");
     expect(getActiveCredentials()).toBeNull();
   });
+
+  it("ends the session on the server when this app signed in with a password", async () => {
+    vi.spyOn(client, "signInWithPassword").mockResolvedValue({
+      serverUrl: "http://jf",
+      token: "fresh",
+      issued: true,
+    });
+    const end = vi.spyOn(client, "endSession").mockResolvedValue();
+    const { result } = renderHook(() => useSession(), { wrapper });
+    await act(async () => {
+      await result.current.signInWithPassword("http://jf", "john", "pw");
+    });
+    act(() => result.current.signOut());
+    expect(end).toHaveBeenCalledWith(
+      expect.objectContaining({ serverUrl: "http://jf", token: "fresh" })
+    );
+  });
+
+  it("remembers across a reload that this app started the session", () => {
+    sessionStorage.setItem("jellyfinServerUrl", "http://jf");
+    sessionStorage.setItem("jellyfinAuthToken", "fresh");
+    sessionStorage.setItem("jellyfinwrapped_token_issued", "1");
+    const end = vi.spyOn(client, "endSession").mockResolvedValue();
+    const { result } = renderHook(() => useSession(), { wrapper });
+    act(() => result.current.signOut());
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a pasted or older token working on the server", async () => {
+    vi.spyOn(client, "signInWithToken").mockResolvedValue({
+      serverUrl: "http://jf",
+      token: "pasted",
+    });
+    const end = vi.spyOn(client, "endSession").mockResolvedValue();
+    const { result } = renderHook(() => useSession(), { wrapper });
+    await act(async () => {
+      await result.current.signInWithToken("http://jf", "pasted");
+    });
+    act(() => result.current.signOut());
+    localStorage.setItem("jellyfinServerUrl", "http://jf");
+    localStorage.setItem("jellyfinAuthToken", "older");
+    const older = renderHook(() => useSession(), { wrapper });
+    act(() => older.result.current.signOut());
+    expect(end).not.toHaveBeenCalled();
+  });
 });

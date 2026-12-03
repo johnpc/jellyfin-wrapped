@@ -148,3 +148,23 @@ Then("this browser's sign-in is still accepted", async ({ page }) => {
   });
   expect(me.status()).toBe(200);
 });
+
+When("I note my session token", async ({ page, world }) => {
+  world.notedToken = (await storedToken(page)) ?? undefined;
+  expect(world.notedToken).toBeTruthy();
+});
+
+const serverAccepts = async (page: Page, token: string | undefined) =>
+  (
+    await page.request.get(`${FAKE_JELLYFIN}/Users/Me`, {
+      headers: { Authorization: `MediaBrowser Token="${token}"` },
+    })
+  ).status();
+
+Then("the server no longer accepts that token", async ({ page, world }) => {
+  await expect.poll(() => serverAccepts(page, world.notedToken)).toBe(401);
+});
+
+Then("the server still accepts that token", async ({ page, world }) => {
+  expect(await serverAccepts(page, world.notedToken)).toBe(200);
+});
