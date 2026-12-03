@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { Given, When, Then } from "./fixtures";
 import { scrollPastImages } from "./scroll-images";
 
-const STORY_LENGTH = 20;
+const STORY_LENGTH = 21;
 
 // Used as both Given and When in the features; one definition serves both.
 Given("I open the {string} page", async ({ page }, path: string) => {
@@ -162,6 +162,23 @@ Then(
 );
 
 Then("{string} is not a favorite actor", async ({ page }, name: string) => {
+  // The cards arrive together, so one visible card means the list is complete.
+  await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(0);
+});
+
+Then(
+  "{string} is a favorite director, counted {int} times",
+  async ({ page }, name: string, count: number) => {
+    await expect(
+      page.getByText(`You watched ${count} titles directed by ${name}`, {
+        exact: true,
+      })
+    ).toBeVisible();
+  }
+);
+
+Then("{string} is not a favorite director", async ({ page }, name: string) => {
   // The cards arrive together, so one visible card means the list is complete.
   await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible();
   await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(0);

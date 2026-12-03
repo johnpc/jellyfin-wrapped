@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { CardProps } from "./types";
 import { ActorsCard } from "./cards/ActorsCard";
+import { DirectorsCard } from "./cards/DirectorsCard";
 import { AudioCard } from "./cards/AudioCard";
 import { CalendarCard } from "./cards/CalendarCard";
 import { CriticalCard } from "./cards/CriticalCard";
@@ -38,6 +39,7 @@ export const SHARE_CARDS: Record<string, ComponentType<CardProps>> = {
   "/movies": MoviesCard,
   "/shows": ShowsCard,
   "/actors": ActorsCard,
+  "/directors": DirectorsCard,
   "/genres": GenreCard,
   "/unfinished-shows": UnfinishedCard,
 };

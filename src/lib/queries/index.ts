@@ -25,8 +25,10 @@ export * from "./livetv";
 // Stats
 export * from "./stats";
 
-// Actors
+// People
+export * from "./people";
 export * from "./actors";
+export * from "./directors";
 
 // Patterns
 export * from "./patterns";
