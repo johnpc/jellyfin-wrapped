@@ -3,7 +3,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { styled } from "@stitches/react";
 import { motion } from "framer-motion";
 import TimeframeSelector from "./TimeframeSelector";
-import { STORY } from "@/state/story";
+import { visibleStory } from "@/state/story";
+import { useLibraryKinds } from "@/hooks/queries/useLibraryKinds";
 import { useSession } from "@/features/session/useSession";
 import { useCloseOnEscape } from "@/hooks/useCloseOnEscape";
 
@@ -11,6 +12,7 @@ const Navigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { signOut } = useSession();
+  const { data: kinds } = useLibraryKinds();
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   // Closing from the keyboard puts the focus back on the button that opened the menu.
@@ -61,7 +63,7 @@ const Navigation = () => {
         </TimeframeContainer>
 
         <NavList>
-          {STORY.map((item) => (
+          {visibleStory(kinds).map((item) => (
             <NavItem
               key={item.path}
               isActive={isCurrent(item.path)}

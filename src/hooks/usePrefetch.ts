@@ -1,4 +1,6 @@
 import { prefetchProgress, type PrefetchProgress } from "@/state/prefetch";
+import type { MediaKind } from "@/state/story";
+import { useLibraryKinds } from "./queries/useLibraryKinds";
 import { useTopTen } from "./queries/useTopTen";
 import { useFirstWatched } from "./queries/useFirstWatched";
 import { useMovies } from "./queries/useMovies";
@@ -21,26 +23,75 @@ import { useNewThisYear } from "./queries/useNewThisYear";
  * reports progress. A failed step counts as done; its page shows the error.
  */
 export function usePrefetch(): PrefetchProgress {
-  const steps = [
+  const libraries = useLibraryKinds();
+  const steps: {
+    message: string;
+    query: { status: "pending" | "success" | "error" };
+    // Skipped when none of these libraries is visible to the user.
+    requires?: MediaKind[];
+  }[] = [
+    // The libraries decide which of the steps below are worth waiting for.
+    { message: "Checking your libraries...", query: libraries },
     // The pages the story opens on come first.
-    { message: "Ranking your top ten...", query: useTopTen() },
-    { message: "Finding what you watched first...", query: useFirstWatched() },
-    { message: "Counting your movies...", query: useMovies() },
-    { message: "Counting your shows...", query: useShows() },
-    { message: "Finding your favorite actors...", query: useFavoriteActors() },
+    {
+      message: "Ranking your top ten...",
+      query: useTopTen(),
+      requires: ["movies", "shows"],
+    },
+    {
+      message: "Finding what you watched first...",
+      query: useFirstWatched(),
+      requires: ["movies", "shows"],
+    },
+    {
+      message: "Counting your movies...",
+      query: useMovies(),
+      requires: ["movies"],
+    },
+    {
+      message: "Counting your shows...",
+      query: useShows(),
+      requires: ["shows"],
+    },
+    {
+      message: "Finding your favorite actors...",
+      query: useFavoriteActors(),
+      requires: ["movies", "shows"],
+    },
     {
       message: "Finding your favorite directors...",
       query: useFavoriteDirectors(),
+      requires: ["movies", "shows"],
     },
-    { message: "Listening to your music...", query: useAudio() },
-    { message: "Checking live TV...", query: useLiveTvChannels() },
-    { message: "Finding unfinished shows...", query: useUnfinishedShows() },
-    { message: "Rolling the music videos...", query: useMusicVideos() },
+    {
+      message: "Listening to your music...",
+      query: useAudio(),
+      requires: ["music"],
+    },
+    {
+      message: "Checking live TV...",
+      query: useLiveTvChannels(),
+      requires: ["liveTv"],
+    },
+    {
+      message: "Finding unfinished shows...",
+      query: useUnfinishedShows(),
+      requires: ["shows"],
+    },
+    {
+      message: "Rolling the music videos...",
+      query: useMusicVideos(),
+      requires: ["musicVideos"],
+    },
     {
       message: "Reading your viewing patterns...",
       query: useViewingPatterns(),
     },
-    { message: "Tallying up the episodes...", query: useMonthlyShowStats() },
+    {
+      message: "Tallying up the episodes...",
+      query: useMonthlyShowStats(),
+      requires: ["shows"],
+    },
     {
       message: "Adding up your watch time...",
       query: useMinutesPlayedPerDay(),
@@ -50,9 +101,18 @@ export function usePrefetch(): PrefetchProgress {
     {
       message: "Checking what's new in the library...",
       query: useNewThisYear(),
+      requires: ["movies", "shows"],
     },
   ];
+  // Until the libraries are known, or when they cannot be listed, every step counts.
+  const kinds = libraries.data;
+  const wanted = steps.filter(
+    (step) =>
+      !kinds ||
+      !step.requires ||
+      step.requires.some((kind) => kinds.includes(kind))
+  );
   return prefetchProgress(
-    steps.map(({ message, query }) => ({ message, status: query.status }))
+    wanted.map(({ message, query }) => ({ message, status: query.status }))
   );
 }

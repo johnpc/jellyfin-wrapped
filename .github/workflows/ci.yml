@@ -54,6 +54,7 @@ jobs:
             empty,
             share,
             install,
+            libraries,
           ]
     steps:
       - uses: actions/checkout@v4

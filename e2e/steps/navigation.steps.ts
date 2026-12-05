@@ -126,3 +126,12 @@ Then(
     await expect(page.getByTestId("timeframe-label")).toHaveCount(0);
   }
 );
+
+Then(
+  "the side navigation lists only {string}",
+  async ({ page }, names: string) => {
+    await expect(page.getByTestId("side-nav").locator("li")).toHaveText(
+      names.split(", ")
+    );
+  }
+);

@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { Title } from "../ui/styled";
 import PageContainer from "../PageContainer";
 import { usePrefetch } from "@/hooks/usePrefetch";
-import { STORY_START } from "@/state/story";
+import { storyStart } from "@/state/story";
+import { useLibraryKinds } from "@/hooks/queries/useLibraryKinds";
 
 // Pause on 100% so the bar is seen finishing before the next page opens.
 const FINISH_DELAY_MS = 600;
@@ -13,13 +14,17 @@ const FINISH_DELAY_MS = 600;
 export function LoadingPage() {
   const navigate = useNavigate();
   const progress = usePrefetch();
+  const { data: kinds } = useLibraryKinds();
   const finished = progress.phase === "finished";
 
   useEffect(() => {
     if (!finished) return;
-    const timer = setTimeout(() => void navigate(STORY_START), FINISH_DELAY_MS);
+    const timer = setTimeout(
+      () => void navigate(storyStart(kinds)),
+      FINISH_DELAY_MS
+    );
     return () => clearTimeout(timer);
-  }, [finished, navigate]);
+  }, [finished, kinds, navigate]);
 
   const percent = progress.phase === "loading" ? progress.percent : 100;
   const message = progress.phase === "loading" ? progress.message : "All done!";

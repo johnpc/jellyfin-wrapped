@@ -6,6 +6,7 @@ import { Box, Button, Flex } from "@radix-ui/themes";
 import { useLocation, useNavigate } from "react-router-dom";
 import { styled } from "@stitches/react";
 import { storyPosition } from "@/state/story";
+import { useLibraryKinds } from "@/hooks/queries/useLibraryKinds";
 import { useStoryKeyboard } from "@/hooks/useStoryKeyboard";
 import { useTimeframe } from "@/features/timeframe/useTimeframe";
 import { formatTimeframeLabel } from "@/lib/timeframe";
@@ -43,7 +44,8 @@ const PageContainer = ({
   const { selected } = useTimeframe();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const position = storyPosition(pathname);
+  const { data: kinds } = useLibraryKinds();
+  const position = storyPosition(pathname, kinds);
   const previous = position.kind === "inside" ? position.previous : undefined;
   const next = position.kind === "inside" ? position.next : undefined;
   useStoryKeyboard(previous, next);

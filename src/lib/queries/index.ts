@@ -25,6 +25,9 @@ export * from "./livetv";
 // Stats
 export * from "./stats";
 
+// Libraries
+export * from "./libraries";
+
 // People
 export * from "./people";
 export * from "./actors";
