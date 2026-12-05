@@ -40,6 +40,7 @@ export const TopTen = () => {
       />
     );
   const data = view.data;
+  const both = data.movies.length > 0 && data.shows.length > 0;
 
   return (
     <PageContainer
@@ -59,11 +60,10 @@ export const TopTen = () => {
           </div>
 
           <Grid
-            columns={{
-              initial: "1",
-              md: data.movies.length > 0 && data.shows.length > 0 ? "2" : "1",
-            }}
+            columns={{ initial: "1", md: both ? "2" : "1" }}
             gap="6"
+            // One list is as wide as one of two columns, not the whole page.
+            style={both ? undefined : { maxWidth: "36rem", margin: "0 auto" }}
           >
             {data.movies.length > 0 && (
               <div>
