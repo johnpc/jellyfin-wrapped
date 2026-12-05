@@ -71,7 +71,7 @@ Scenarios run the real production build in a real browser against **the repo's o
 Jellyfin** (`e2e/fixtures/fake-jellyfin/`, Node stdlib only, deterministic catalog and
 plays) through the **real backend**. CI never touches a real Jellyfin server and the repo
 never contains real library content. Users: `john`/`wrapped` (admin, data),
-`casey`/`wrapped` (no plays); token `tok-john-static` pre-seeds a session; the backend's
+`casey`/`wrapped` (no plays), `mia`/`wrapped` (movies only, with only Movies and Music libraries); token `tok-john-static` pre-seeds a session; the backend's
 admin key is `fake-admin-key`. If a page needs new data to test, add it to the fake's
 catalog, deterministically.
 

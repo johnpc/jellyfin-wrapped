@@ -33,7 +33,8 @@ Jellyfin by accident.
 ## What the scenarios run against
 
 - **The fake Jellyfin** (`e2e/fixtures/fake-jellyfin/`): a deterministic library and plays.
-  Users `john`/`wrapped` (admin, has data), `casey`/`wrapped` (no plays); the token
+  Users `john`/`wrapped` (admin, has data), `casey`/`wrapped` (no plays), `mia`/`wrapped` (movies only, and only Movies and Music
+  libraries); the token
   `tok-john-static` is always valid. Its README lists the data and endpoints. Need
   something new? Add it there, deterministically, and to the README.
 - **A fixed today**: `NOW` in `e2e/fixtures/fake-jellyfin/clock.mjs` (15 November 2026,
