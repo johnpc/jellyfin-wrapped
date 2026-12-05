@@ -1,6 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type http from "node:http";
+import net from "node:net";
 import type { AddressInfo } from "node:net";
 import { createApp, type App } from "../src/app.js";
 import type { Config } from "../src/config.js";
@@ -78,6 +79,47 @@ describe("playback report proxy", () => {
       },
     };
   }
+
+  /** Send a query's headers, then hang up before the body: a browser that moved on. */
+  async function hangUpBeforeBody(): Promise<void> {
+    const port = (app.server.address() as AddressInfo).port;
+    const socket = net.connect(port, "127.0.0.1");
+    await new Promise<void>((resolve) => socket.once("connect", resolve));
+    socket.write(
+      [
+        "POST /api/playback-report HTTP/1.1",
+        "Host: 127.0.0.1",
+        "Authorization: Bearer token-alice",
+        "Content-Type: application/json",
+        "Content-Length: 100",
+        "",
+        "",
+      ].join("\r\n")
+    );
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    socket.destroy();
+  }
+
+  /** Busy enough to run into the 500 ms query timeout, so it holds its slot that long. */
+  const SLOW =
+    "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 50000000) SELECT COUNT(*) FROM c";
+
+  it("keeps answering after queued requests were dropped before their body arrived", async () => {
+    // Fill the user's 4 slots, then let more requests queue behind them and hang up on
+    // each. When the slots free up, those dead requests must not keep them.
+    const slow = Array.from({ length: 4 }, () => query(SLOW));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    for (let i = 0; i < 6; i++) await hangUpBeforeBody();
+    await Promise.all(slow);
+    const answer = await Promise.race([
+      query("SELECT COUNT(*) FROM PlaybackActivity"),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("the query never answered")), 3000)
+      ),
+    ]);
+    assert.equal(answer.status, 200);
+    assert.deepEqual(answer.body.results, [["3"]]);
+  });
 
   it("answers the health check", async () => {
     const res = await fetch(`${base}/api/health`);
