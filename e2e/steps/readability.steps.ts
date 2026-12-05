@@ -103,8 +103,11 @@ const contrasts = (page: Page, selector: string) =>
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     return elements.map((element) => {
+      // Each ancestor's own background, then the panel a Radix Card paints in ::before.
       const behind: string[] = [];
       for (let e: Element | null = element; e; e = e.parentElement) {
+        const panel = getComputedStyle(e, "::before");
+        if (panel.content !== "none") behind.unshift(panel.backgroundColor);
         behind.unshift(getComputedStyle(e).backgroundColor);
       }
       paint("white");
@@ -260,6 +263,27 @@ Then(
   async ({ page }, minimum: number) => {
     await expect(page.locator("h1").first()).toBeVisible();
     const found = await contrasts(page, "main p");
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.filter((entry) => entry.ratio < minimum)).toEqual([]);
+  }
+);
+
+Then(
+  "all text on the page has a contrast of at least {int}",
+  async ({ page }, minimum: number) => {
+    await expect(page.locator("h1").first()).toBeVisible();
+    // Every element in <main> with text of its own, except gradient headings (transparent fill).
+    await page.locator("main *").evaluateAll((elements) => {
+      for (const element of elements) {
+        const own = [...element.childNodes].some(
+          (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+        );
+        const fill = getComputedStyle(element).webkitTextFillColor;
+        if (own && fill !== "rgba(0, 0, 0, 0)")
+          element.setAttribute("data-text", "");
+      }
+    });
+    const found = await contrasts(page, "[data-text]");
     expect(found.length).toBeGreaterThan(0);
     expect(found.filter((entry) => entry.ratio < minimum)).toEqual([]);
   }

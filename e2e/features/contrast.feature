@@ -15,6 +15,18 @@ Feature: High contrast
     And I turn on high contrast
     Then every paragraph on the page has a contrast of at least 7
 
+  Scenario Outline: In high contrast the text on cards reads at 7:1, not dark on dark or white on light
+    When I open the "<page>" page
+    And I turn on high contrast
+    Then all text on the page has a contrast of at least 7
+
+    Examples:
+      | page                  |
+      | /show-of-the-month    |
+      | /unfinished-shows     |
+      | /critically-acclaimed |
+      | /tv                   |
+
   Scenario: The choice is kept when the page is reloaded
     When I open the "/shows" page
     And I turn on high contrast

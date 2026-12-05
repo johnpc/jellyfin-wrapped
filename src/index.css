@@ -112,11 +112,23 @@ html[data-contrast="high"] {
   background-color: #14006b;
 }
 
-/* High contrast: text that sets no colour of its own, and the grays used for subtitles, turn white. */
+/* High contrast: text that sets no colour of its own, and the grays used for subtitles, turn white.
+   Radix Text with color="gray" reads the alpha grays, and a Card's panel is --color-panel: it is
+   darkened too, or its titles would be white on a light card. Coloured Text (a star rating) is
+   lightened so it reads on the dark panel. */
 html[data-contrast="high"] main {
   color: #fff;
   --gray-11: #fff;
   --gray-12: #fff;
+  --gray-a11: #fff;
+  --gray-a12: #fff;
+  --color-panel: rgba(0, 0, 0, 0.45);
+}
+html[data-contrast="high"]
+  main
+  [data-accent-color]:not([data-accent-color="gray"]) {
+  --accent-11: color-mix(in srgb, var(--accent-9) 35%, white);
+  --accent-a11: var(--accent-11);
 }
 
 /* High contrast share images: no dimmed text, no shadows. */
