@@ -53,17 +53,37 @@ function readBody(req: http.IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
+    let done = false;
+    const settle = (outcome: () => void) => {
+      if (done) return;
+      done = true;
+      outcome();
+    };
     req.on("data", (chunk: Buffer) => {
       size += chunk.length;
       if (size > MAX_BODY_BYTES) {
-        reject(new HttpError(413, "Request body too large"));
+        settle(() => reject(new HttpError(413, "Request body too large")));
         req.destroy();
         return;
       }
       chunks.push(chunk);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    req.on("error", reject);
+    req.on("end", () =>
+      settle(() => resolve(Buffer.concat(chunks).toString("utf8")))
+    );
+    req.on("error", (error) => settle(() => reject(error)));
+    // A client that goes away mid-request closes the stream without an "end"; the
+    // handler must still finish, or it would hold its query slot for ever.
+    req.on("close", () =>
+      settle(() =>
+        reject(new HttpError(400, "Request closed before its body arrived"))
+      )
+    );
+    if (req.destroyed) {
+      settle(() =>
+        reject(new HttpError(400, "Request closed before its body arrived"))
+      );
+    }
   });
 }
 
@@ -158,13 +178,16 @@ export function createApp({
       logEvent("rate_limited", { ip, user: user.id });
       throw new HttpError(429, "Too many requests", waitSeconds);
     }
+    // Read the body before taking a slot, so a request that never completes holds none.
+    const query = parseQuery(await readBody(req));
     // The page sends many queries at once; run a few and queue the rest instead of failing them.
     const release = await gate.acquire(user.id);
     if (!release) {
       throw new HttpError(429, "Too many queries at once", 1);
     }
     try {
-      const query = parseQuery(await readBody(req));
+      // The client may have left while this request waited for its slot; nothing to answer.
+      if (res.destroyed) return;
       // The data comes from the verified user id, never from anything the client sent.
       const db = await cache.get(user.id);
       const result = await db.query(query, config.queryTimeoutMs);
@@ -195,7 +218,7 @@ export function createApp({
     };
 
     run().catch((error: unknown) => {
-      if (res.headersSent) return;
+      if (res.headersSent || res.destroyed) return;
       if (error instanceof HttpError) {
         const extra: Record<string, number> = {};
         if (error.retryAfterSeconds !== undefined) {
