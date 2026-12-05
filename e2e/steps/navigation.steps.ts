@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 import { format, startOfMonth, subMonths } from "date-fns";
 import { Given, When, Then } from "./fixtures";
 import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
@@ -138,29 +138,70 @@ Then(
   }
 );
 
-/** The SQL each page sent to the backend since "I am recording the data requests". */
-const recorded = new WeakMap<Page, string[]>();
+/** Each data request the page sent to the backend since "I am recording the data requests". */
+type DataRequest = { query: string; sentAt: number; answeredAt?: number };
+const recorded = new WeakMap<Page, DataRequest[]>();
 
 Given("I am recording the data requests", ({ page }) => {
-  const queries: string[] = [];
-  recorded.set(page, queries);
+  const requests: DataRequest[] = [];
+  recorded.set(page, requests);
+  const pending = new Map<Request, DataRequest>();
   page.on("request", (request) => {
     if (!request.url().endsWith("/api/playback-report")) return;
     const body = request.postDataJSON() as { query?: string } | null;
-    if (body?.query) queries.push(body.query);
+    if (!body?.query) return;
+    const entry = { query: body.query, sentAt: Date.now() };
+    requests.push(entry);
+    pending.set(request, entry);
+  });
+  page.on("requestfinished", (request) => {
+    const entry = pending.get(request);
+    if (entry) entry.answeredAt = Date.now();
   });
 });
+
+const lastMonth = () =>
+  `DateCreated > '${format(startOfMonth(subMonths(NOW, 1)), "yyyy-MM-dd")}'`;
+
+/** Queries only the warmup sends from the Movies page: other pages' data. */
+const OTHER_PAGES = [
+  "ItemType = 'Audio'",
+  "ItemType = 'TvChannel'",
+  "strftime('%Y-%m'",
+];
 
 Then(
   "the audio, live TV and show-of-the-month data for last month is requested without opening those pages",
   async ({ page }) => {
-    const since = `DateCreated > '${format(startOfMonth(subMonths(NOW, 1)), "yyyy-MM-dd")}'`;
+    const since = lastMonth();
     const sent = (marker: string) =>
       (recorded.get(page) ?? []).filter(
-        (query) => query.includes(marker) && query.includes(since)
+        ({ query }) => query.includes(marker) && query.includes(since)
       ).length;
-    await expect.poll(() => sent("ItemType = 'Audio'")).toBeGreaterThan(0);
-    await expect.poll(() => sent("ItemType = 'TvChannel'")).toBeGreaterThan(0);
-    await expect.poll(() => sent("strftime('%Y-%m'")).toBeGreaterThan(0);
+    for (const marker of OTHER_PAGES) {
+      await expect.poll(() => sent(marker)).toBeGreaterThan(0);
+    }
+  }
+);
+
+Then(
+  "the other pages' data for last month is requested only after the page on screen has its own",
+  async ({ page }) => {
+    const since = lastMonth();
+    const forLastMonth = () =>
+      (recorded.get(page) ?? []).filter(({ query }) => query.includes(since));
+    const others = () =>
+      forLastMonth().filter(({ query }) =>
+        OTHER_PAGES.some((marker) => query.includes(marker))
+      );
+    // The Movies page asks for the movies played in the window; that is the request on screen.
+    const own = () =>
+      forLastMonth().find(({ query }) => query.includes("ItemType = 'Movie'"));
+    await expect.poll(() => others().length).toBeGreaterThanOrEqual(3);
+    await expect.poll(() => own()?.answeredAt).toBeDefined();
+    const answeredAt = own()?.answeredAt ?? Infinity;
+    for (const other of others()) {
+      expect(other.sentAt).toBeGreaterThanOrEqual(answeredAt);
+    }
   }
 );
