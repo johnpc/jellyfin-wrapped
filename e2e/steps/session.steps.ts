@@ -168,3 +168,18 @@ Then("the server no longer accepts that token", async ({ page, world }) => {
 Then("the server still accepts that token", async ({ page, world }) => {
   expect(await serverAccepts(page, world.notedToken)).toBe(200);
 });
+
+Given("the user's libraries cannot be listed", async ({ page }) => {
+  await page.route("**/UserViews*", (route) =>
+    route.abort("connectionrefused")
+  );
+});
+
+Then("the Top 10 lists movies but no shows", async ({ page }) => {
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Top Movies" })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Top Shows" })
+  ).toHaveCount(0);
+});

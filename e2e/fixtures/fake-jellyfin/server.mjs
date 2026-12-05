@@ -3,7 +3,7 @@
 //   node e2e/fixtures/fake-jellyfin/server.mjs --port 8196
 import http from "node:http";
 import net from "node:net";
-import { ITEMS, SERVER_ID, USERS, toDto } from "./catalog.mjs";
+import { ITEMS, SERVER_ID, USERS, libraryViews, toDto } from "./catalog.mjs";
 import { renderPrimaryImage } from "./images.mjs";
 import { runCustomQuery } from "./sql.mjs";
 
@@ -223,6 +223,14 @@ async function handle(req, res) {
   }
   if (path === "/Users/Me") return json(res, 200, userDto(user));
   if (path === "/Plugins") return json(res, 200, [PLUGIN]);
+  if (path === "/UserViews") {
+    const items = libraryViews(user.Id);
+    return json(res, 200, {
+      Items: items,
+      TotalRecordCount: items.length,
+      StartIndex: 0,
+    });
+  }
   if (path === "/Items") return json(res, 200, queryItems(url.searchParams));
 
   const single = /^\/(?:Users\/[0-9a-f-]+\/)?Items\/([0-9a-f]{32})$/.exec(path);

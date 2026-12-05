@@ -129,6 +129,15 @@ Then(
   }
 );
 
+Then(
+  "the side navigation lists only {string}",
+  async ({ page }, names: string) => {
+    await expect(page.getByTestId("side-nav").locator("li")).toHaveText(
+      names.split(", ")
+    );
+  }
+);
+
 /** The SQL each page sent to the backend since "I am recording the data requests". */
 const recorded = new WeakMap<Page, string[]>();
 

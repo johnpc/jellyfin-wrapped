@@ -173,11 +173,17 @@ play(stamp(6, 15, 20, 0), MOVIES[0], 1, 3600, 0, {
   type: "Movie",
 });
 
+// Mia only has movie and music libraries, so she has watched movies and nothing else.
+const MIA = USERS[3].Id;
+for (const row of [...rows])
+  if (row[1] === JOHN && row[3] === "Movie" && Number(row[8]) > 0)
+    rows.push([...row.slice(0, 1), MIA, ...row.slice(2)]);
+
 rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 /** Full table: [ROWID, ...COLUMNS], ordered by ROWID. */
 export const TABLE = rows.map((r, i) => [String(i + 1), ...r]);
 
-/** Rows for one user, each as [ROWID, ...columns]. Users other than john have none. */
+/** Rows for one user, each as [ROWID, ...columns]. Only john and mia have any. */
 export const rowsFor = (userId) => TABLE.filter((r) => r[2] === userId);
 
 /** When John's earliest play happened, "yyyy-MM-dd HH:mm:ss". */
