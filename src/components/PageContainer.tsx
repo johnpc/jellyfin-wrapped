@@ -11,6 +11,7 @@ import { useStoryKeyboard } from "@/hooks/useStoryKeyboard";
 import { useTimeframe } from "@/features/timeframe/useTimeframe";
 import { formatTimeframeLabel } from "@/lib/timeframe";
 import { useDescribedHeading } from "@/hooks/useDescribedHeading";
+import { useFocusPageOnArrival } from "@/hooks/useFocusPageOnArrival";
 
 interface PageContainerProps {
   children: ReactNode;
@@ -57,6 +58,7 @@ const PageContainer = ({
   });
   const labelId = useId();
   useDescribedHeading(pageRef, showTimeframe ? labelId : undefined);
+  useFocusPageOnArrival(pageRef);
 
   return (
     <Box
@@ -68,8 +70,10 @@ const PageContainer = ({
         flexDirection: "column",
       }}
     >
-      <div
+      <main
         ref={pageRef}
+        id="main"
+        tabIndex={-1}
         style={{
           flex: 1,
           paddingTop: position.kind === "inside" ? MENU_CLEARANCE : undefined,
@@ -91,7 +95,7 @@ const PageContainer = ({
           </p>
         )}
         {children}
-      </div>
+      </main>
       {card && (
         <div aria-hidden style={OFFSCREEN}>
           <div ref={cardRef}>{card}</div>

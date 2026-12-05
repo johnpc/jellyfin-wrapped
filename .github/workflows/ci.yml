@@ -55,6 +55,7 @@ jobs:
             share,
             install,
             libraries,
+            a11y,
           ]
     steps:
       - uses: actions/checkout@v4

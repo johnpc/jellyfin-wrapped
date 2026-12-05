@@ -49,7 +49,9 @@ Then("the form shows the error {string}", async ({ page }, message: string) => {
 Then(
   "the form shows the status {string}",
   async ({ page }, message: string) => {
-    await expect(page.getByRole("status")).toHaveText(message);
+    await expect(
+      page.locator('[role="status"]:not([data-testid="route-announcement"])')
+    ).toHaveText(message);
   }
 );
 
