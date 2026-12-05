@@ -18,11 +18,12 @@ Note: Vite 7 may bind `localhost` to `[::1]` only; start it with `--host 127.0.0
 
 ## Users, tokens, admin key
 
-| Login               | Id       | Role  | Plays |
-| ------------------- | -------- | ----- | ----- |
-| `john` / `wrapped`  | `1` x 32 | admin | 110   |
-| `casey` / `wrapped` | `2` x 32 | user  | 0     |
-| `empty` / `wrapped` | `3` x 32 | user  | 0     |
+| Login               | Id       | Role  | Plays                                                 |
+| ------------------- | -------- | ----- | ----------------------------------------------------- |
+| `john` / `wrapped`  | `1` x 32 | admin | 110                                                   |
+| `casey` / `wrapped` | `2` x 32 | user  | 0                                                     |
+| `empty` / `wrapped` | `3` x 32 | user  | 0                                                     |
+| `mia` / `wrapped`   | `4` x 32 | user  | movies only; sees only the Movies and Music libraries |
 
 - Each login issues a fresh token `tok-<user>-<deviceId>-<n>`; a new login from the same
   `DeviceId` invalidates that device's earlier token (Jellyfin behaviour). Wrong password: 401.
@@ -34,7 +35,7 @@ Note: Vite 7 may bind `localhost` to `[::1]` only; start it with `--host 127.0.0
 ## Endpoints
 
 `GET /System/Info/Public`, `POST /Users/AuthenticateByName`, `POST /Sessions/Logout` (the token stops working), `GET /Users/Me`, `GET /Plugins`
-(Playback Reporting, Active), `GET /Items` (ids / includeItemTypes / parentId+recursive /
+(Playback Reporting, Active), `GET /UserViews` (the user's libraries by type), `GET /Items` (ids / includeItemTypes / parentId+recursive /
 filters=IsPlayed / minDateLastSaved / sortBy=DateCreated), `GET /Items/{id}` and
 `GET /Users/{userId}/Items/{id}`, `GET /Items/{id}/Images/Primary` (SVG; 404 for art-less
 tracks), `POST /user_usage_stats/submit_custom_query` (admin only; exactly the backend's

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { STORY, STORY_EXIT, STORY_START, storyPosition } from "./story";
+import {
+  STORY,
+  STORY_EXIT,
+  STORY_START,
+  storyPosition,
+  storyStart,
+  visibleStory,
+} from "./story";
 
 describe("story order", () => {
   it("starts at the Top 10", () => {
@@ -46,5 +53,74 @@ describe("story order", () => {
   it("has unique paths and names", () => {
     expect(new Set(STORY.map((p) => p.path)).size).toBe(STORY.length);
     expect(new Set(STORY.map((p) => p.name)).size).toBe(STORY.length);
+  });
+
+  describe("by library", () => {
+    const paths = (kinds?: Parameters<typeof visibleStory>[0]) =>
+      visibleStory(kinds).map((page) => page.path);
+
+    it("offers every page until the libraries are known", () => {
+      expect(visibleStory(undefined)).toEqual([...STORY]);
+    });
+
+    it("keeps the pages that need none of them", () => {
+      for (const path of ["/minutes-per-day", "/device-stats", "/summary"]) {
+        expect(paths([])).toContain(path);
+      }
+    });
+
+    it("drops a page that needs a library the user cannot see", () => {
+      const shown = paths(["movies"]);
+      expect(shown).toContain("/movies");
+      expect(shown).not.toContain("/shows");
+      expect(shown).not.toContain("/audio");
+      expect(shown).not.toContain("/tv");
+      expect(shown).not.toContain("/music-videos");
+    });
+
+    it("keeps a page that any one of its libraries unlocks", () => {
+      expect(paths(["shows"])).toContain("/first-watched");
+      expect(paths(["movies"])).toContain("/first-watched");
+      expect(paths(["music"])).not.toContain("/first-watched");
+    });
+
+    it("skips hidden pages when moving through the story", () => {
+      expect(storyPosition("/movies", ["movies", "music"])).toMatchObject({
+        previous: "/first-watched",
+        next: "/audio",
+      });
+      expect(storyPosition("/audio", ["movies", "music"])).toMatchObject({
+        previous: "/movies",
+        next: "/actors",
+      });
+    });
+
+    it("still places a hidden page that is opened directly", () => {
+      expect(storyPosition("/shows", ["movies"])).toMatchObject({
+        kind: "inside",
+        previous: "/movies",
+        next: "/actors",
+      });
+    });
+
+    it("has no previous page at the first visible page", () => {
+      expect(storyPosition("/audio", ["music"])).toMatchObject({
+        previous: undefined,
+      });
+    });
+
+    it("always ends at the summary", () => {
+      expect(storyPosition("/summary", [])).toMatchObject({
+        isLast: true,
+        previous: "/punch-card",
+      });
+    });
+
+    it("starts at the first page the user can see", () => {
+      expect(storyStart(undefined)).toBe("/TopTen");
+      expect(storyStart(["movies"])).toBe("/TopTen");
+      expect(storyStart(["music"])).toBe("/audio");
+      expect(storyStart([])).toBe("/minutes-per-day");
+    });
   });
 });

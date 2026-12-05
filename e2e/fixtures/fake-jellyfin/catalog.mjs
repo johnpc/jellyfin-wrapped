@@ -8,7 +8,31 @@ export const USERS = [
   { Id: "1".repeat(32), Name: "john", password: "wrapped", admin: true },
   { Id: "2".repeat(32), Name: "casey", password: "wrapped", admin: false },
   { Id: "3".repeat(32), Name: "empty", password: "wrapped", admin: false },
+  { Id: "4".repeat(32), Name: "mia", password: "wrapped", admin: false },
 ];
+
+/** The library types each user can see; anyone not listed sees them all. */
+export const LIBRARY_TYPES = {
+  [USERS[3].Id]: ["movies", "music"],
+};
+const ALL_LIBRARY_TYPES = [
+  "movies",
+  "tvshows",
+  "music",
+  "musicvideos",
+  "livetv",
+];
+
+/** The user's top-level libraries, as GET /UserViews returns them. */
+export const libraryViews = (userId) =>
+  (LIBRARY_TYPES[userId] ?? ALL_LIBRARY_TYPES).map((type) => ({
+    Id: createHash("sha1").update(`View:${type}`).digest("hex").slice(0, 32),
+    Name: type,
+    ServerId: SERVER_ID,
+    Type: "CollectionFolder",
+    CollectionType: type,
+    IsFolder: true,
+  }));
 
 /** @param {string} name */
 export const id = (name) =>
