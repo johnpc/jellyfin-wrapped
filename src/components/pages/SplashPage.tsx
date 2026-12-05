@@ -3,6 +3,7 @@ import BlinkingStars from "../BlinkingStars";
 import { useNavigate } from "react-router-dom";
 import { Container, StyledButton } from "../ui/styled";
 import TimeframeSelector from "../TimeframeSelector";
+import { HighContrastToggle } from "../HighContrastToggle";
 import type { Variants } from "framer-motion";
 
 const NEXT_PAGE = "/configure";
@@ -82,6 +83,13 @@ const SplashPage = () => {
 
         <motion.div variants={itemVariants}>
           <TimeframeSelector />
+        </motion.div>
+
+        <motion.div
+          variants={itemVariants}
+          style={{ margin: "1.5rem auto", maxWidth: 360, textAlign: "left" }}
+        >
+          <HighContrastToggle />
         </motion.div>
 
         <motion.ul

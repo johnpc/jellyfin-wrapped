@@ -1,5 +1,6 @@
+import { cardGradient, useHighContrast } from "@/lib/contrast";
 import { getWatermark } from "@/lib/watermark";
-import { CARD_GRADIENT, CARD_H, CARD_PAD, CARD_W } from "@/lib/share-constants";
+import { CARD_H, CARD_PAD, CARD_W } from "@/lib/share-constants";
 import { TopTenSection, type TopTenRow } from "../parts/TopTenSection";
 
 type TopTenShareCardProps = {
@@ -15,8 +16,10 @@ export function TopTenShareCard({
   subtitle,
 }: TopTenShareCardProps) {
   const mark = getWatermark();
+  const high = useHighContrast();
   return (
     <div
+      data-share-contrast={high ? "high" : undefined}
       style={{
         width: CARD_W,
         height: CARD_H,
@@ -25,7 +28,7 @@ export function TopTenShareCard({
         color: "white",
         display: "flex",
         flexDirection: "column",
-        background: CARD_GRADIENT,
+        background: cardGradient(high),
       }}
     >
       <div

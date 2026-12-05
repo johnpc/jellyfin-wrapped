@@ -1,11 +1,7 @@
 import type { Ref } from "react";
+import { cardGradient, useHighContrast } from "@/lib/contrast";
 import { formatTimeframeRange, type TimeframeOption } from "@/lib/timeframe";
-import {
-  CARD_GRADIENT,
-  CARD_PAD,
-  CARD_W,
-  SHARE_ASPECT,
-} from "@/lib/share-constants";
+import { CARD_PAD, CARD_W, SHARE_ASPECT } from "@/lib/share-constants";
 import { getWatermark } from "@/lib/watermark";
 import type { SimpleItemDto } from "@/lib/queries";
 import { SummaryPoster } from "./SummaryPoster";
@@ -34,9 +30,11 @@ export function SummaryCard({
   songs,
 }: SummaryCardProps) {
   const watermark = getWatermark();
+  const high = useHighContrast();
   return (
     <div
       ref={ref}
+      data-share-contrast={high ? "high" : undefined}
       style={{
         width: "100%",
         maxWidth: CARD_W,
@@ -49,7 +47,7 @@ export function SummaryCard({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: CARD_GRADIENT,
+        background: cardGradient(high),
       }}
     >
       <div>

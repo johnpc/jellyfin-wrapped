@@ -10,6 +10,7 @@ import { useLibraryKinds } from "@/hooks/queries/useLibraryKinds";
 import { useStoryKeyboard } from "@/hooks/useStoryKeyboard";
 import { useTimeframe } from "@/features/timeframe/useTimeframe";
 import { formatTimeframeLabel } from "@/lib/timeframe";
+import { tint, useHighContrast } from "@/lib/contrast";
 import { useDescribedHeading } from "@/hooks/useDescribedHeading";
 import { useFocusPageOnArrival } from "@/hooks/useFocusPageOnArrival";
 
@@ -56,6 +57,7 @@ const PageContainer = ({
     shareRef,
     shareCard,
   });
+  const high = useHighContrast();
   const labelId = useId();
   useDescribedHeading(pageRef, showTimeframe ? labelId : undefined);
   useFocusPageOnArrival(pageRef);
@@ -64,7 +66,7 @@ const PageContainer = ({
     <Box
       ref={boxRef}
       style={{
-        backgroundColor,
+        backgroundColor: tint(backgroundColor, high),
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
