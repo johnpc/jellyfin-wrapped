@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { styled } from "@stitches/react";
 import { motion } from "framer-motion";
 import TimeframeSelector from "./TimeframeSelector";
+import { HighContrastToggle } from "./HighContrastToggle";
 import { visibleStory } from "@/state/story";
 import { useLibraryKinds } from "@/hooks/queries/useLibraryKinds";
 import { useSession } from "@/features/session/useSession";
@@ -64,6 +65,9 @@ const Navigation = () => {
 
         <TimeframeContainer>
           <TimeframeSelector />
+        </TimeframeContainer>
+        <TimeframeContainer>
+          <HighContrastToggle />
         </TimeframeContainer>
 
         <NavList>

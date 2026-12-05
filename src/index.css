@@ -103,3 +103,43 @@ body {
 main:focus {
   outline: none;
 }
+
+/* Behind everything, so overscroll never shows white. */
+html {
+  background-color: #4d2dff;
+}
+html[data-contrast="high"] {
+  background-color: #14006b;
+}
+
+/* High contrast: text that sets no colour of its own, and the grays used for subtitles, turn white. */
+html[data-contrast="high"] main {
+  color: #fff;
+  --gray-11: #fff;
+  --gray-12: #fff;
+}
+
+/* High contrast share images: no dimmed text, no shadows. */
+[data-share-contrast="high"] * {
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+/* The "High contrast" checkbox: a 24px box with a white border and a dark tick. */
+.wrapped-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.wrapped-check:checked {
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%2314006b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
+}

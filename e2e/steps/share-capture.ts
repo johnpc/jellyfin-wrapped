@@ -1,7 +1,14 @@
 import type { Page } from "@playwright/test";
 
 /** What the share image was drawn from, recorded the moment it was put on the page. */
-export type ShareCapture = { source: string; text: string; broken: string[] };
+export type ShareCapture = {
+  source: string;
+  text: string;
+  broken: string[];
+  /** `data-share-contrast` of the card, and its computed background colour. */
+  contrast: string;
+  background: string;
+};
 
 type Recorder = Window & { __shareCaptures?: ShareCapture[] };
 
@@ -35,10 +42,15 @@ export async function recordShareCaptures(page: Page): Promise<void> {
       return broken;
     };
     const record = (el: Element): void => {
+      const card = el.matches("[data-share-contrast]")
+        ? el
+        : el.querySelector("[data-share-contrast]");
       captures.push({
         source: el.getAttribute("data-share-capture") ?? "",
         text: el.textContent ?? "",
         broken: brokenWords(el),
+        contrast: card?.getAttribute("data-share-contrast") ?? "",
+        background: card ? getComputedStyle(card).backgroundColor : "",
       });
     };
     // A capture source is either added already tagged (wall, page) or tagged in place (card).
