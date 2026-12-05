@@ -7,6 +7,7 @@ import { visibleStory } from "@/state/story";
 import { useLibraryKinds } from "@/hooks/queries/useLibraryKinds";
 import { useSession } from "@/features/session/useSession";
 import { useCloseOnEscape } from "@/hooks/useCloseOnEscape";
+import { Warmup } from "./Warmup";
 
 const Navigation = () => {
   const navigate = useNavigate();
@@ -36,6 +37,7 @@ const Navigation = () => {
 
   return (
     <>
+      <Warmup />
       <NavToggle
         ref={toggleRef}
         onClick={toggleNav}
