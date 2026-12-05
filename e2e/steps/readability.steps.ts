@@ -229,3 +229,38 @@ Then("the skip link's text can be read", async ({ page }) => {
   const [link] = await contrasts(page, ".wrapped-skip-link");
   expect(link.ratio).toBeGreaterThanOrEqual(4.5);
 });
+
+/** The ratio of white text to the backgrounds behind `selector`, measured with a probe. */
+const whiteOn = async (page: Page, selector: string) => {
+  await page
+    .locator(selector)
+    .first()
+    .evaluate((element) => {
+      const probe = document.createElement("span");
+      probe.dataset.probe = "white";
+      probe.style.color = "white";
+      probe.textContent = "probe";
+      element.appendChild(probe);
+    });
+  const [value] = await contrasts(page, "[data-probe]");
+  await page.locator("[data-probe]").evaluate((probe) => probe.remove());
+  return value.ratio;
+};
+
+Then(
+  "white text on the page's background has a contrast of at least {int}",
+  async ({ page }, minimum: number) => {
+    await expect(page.locator("h1").first()).toBeVisible();
+    expect(await whiteOn(page, "h1")).toBeGreaterThanOrEqual(minimum);
+  }
+);
+
+Then(
+  "every paragraph on the page has a contrast of at least {int}",
+  async ({ page }, minimum: number) => {
+    await expect(page.locator("h1").first()).toBeVisible();
+    const found = await contrasts(page, "main p");
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.filter((entry) => entry.ratio < minimum)).toEqual([]);
+  }
+);

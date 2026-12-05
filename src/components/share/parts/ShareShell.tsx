@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getWatermark } from "@/lib/watermark";
 import { formatTimeframeRange, getCurrentTimeframe } from "@/lib/timeframe";
 import { CARD_H, CARD_PAD, CARD_W } from "@/lib/share-constants";
+import { tint, useHighContrast } from "@/lib/contrast";
 import { ellipsis } from "../styles";
 
 type ShareShellProps = {
@@ -21,9 +22,11 @@ export function ShareShell({
   children,
 }: ShareShellProps) {
   const mark = getWatermark();
+  const high = useHighContrast();
   const tf = getCurrentTimeframe();
   return (
     <div
+      data-share-contrast={high ? "high" : undefined}
       style={{
         width: CARD_W,
         height: CARD_H,
@@ -33,9 +36,11 @@ export function ShareShell({
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
-        textShadow: "0 1px 2px rgba(0,0,0,0.25)",
-        // The page colour with a soft gradient.
-        background: `linear-gradient(180deg, rgba(255,255,255,0.14), rgba(0,0,0,0.28)), ${bg}`,
+        textShadow: high ? "none" : "0 1px 2px rgba(0,0,0,0.25)",
+        // The page colour with a soft gradient; in high contrast a solid, darker tint.
+        background: high
+          ? tint(bg, true)
+          : `linear-gradient(180deg, rgba(255,255,255,0.14), rgba(0,0,0,0.28)), ${bg}`,
       }}
     >
       <div
