@@ -6,6 +6,7 @@ import TimeframeSelector from "./TimeframeSelector";
 import { STORY } from "@/state/story";
 import { useSession } from "@/features/session/useSession";
 import { useCloseOnEscape } from "@/hooks/useCloseOnEscape";
+import { Warmup } from "./Warmup";
 
 const Navigation = () => {
   const navigate = useNavigate();
@@ -34,6 +35,7 @@ const Navigation = () => {
 
   return (
     <>
+      <Warmup />
       <NavToggle
         ref={toggleRef}
         onClick={toggleNav}

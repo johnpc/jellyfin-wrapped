@@ -38,6 +38,12 @@ Feature: Choosing a timeframe
     And I choose the "Last Month" timeframe
     Then the daily chart's axis runs through last month from its first day
 
+  Scenario: Changing the timeframe loads the other pages' data in the background
+    Given I am recording the data requests
+    When I open the side navigation
+    And I choose the "Last Month" timeframe
+    Then the audio, live TV and show-of-the-month data for last month is requested without opening those pages
+
   Scenario: Switching back restores the full window without reloading data
     When I open the side navigation
     And I choose the "Last Month" timeframe

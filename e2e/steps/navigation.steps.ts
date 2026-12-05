@@ -1,5 +1,7 @@
-import { expect } from "@playwright/test";
-import { When, Then } from "./fixtures";
+import { expect, type Page } from "@playwright/test";
+import { format, startOfMonth, subMonths } from "date-fns";
+import { Given, When, Then } from "./fixtures";
+import { NOW } from "../fixtures/fake-jellyfin/clock.mjs";
 
 const STORY_NAMES = [
   "Top 10",
@@ -124,5 +126,32 @@ Then(
   async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
     await expect(page.getByTestId("timeframe-label")).toHaveCount(0);
+  }
+);
+
+/** The SQL each page sent to the backend since "I am recording the data requests". */
+const recorded = new WeakMap<Page, string[]>();
+
+Given("I am recording the data requests", ({ page }) => {
+  const queries: string[] = [];
+  recorded.set(page, queries);
+  page.on("request", (request) => {
+    if (!request.url().endsWith("/api/playback-report")) return;
+    const body = request.postDataJSON() as { query?: string } | null;
+    if (body?.query) queries.push(body.query);
+  });
+});
+
+Then(
+  "the audio, live TV and show-of-the-month data for last month is requested without opening those pages",
+  async ({ page }) => {
+    const since = `DateCreated > '${format(startOfMonth(subMonths(NOW, 1)), "yyyy-MM-dd")}'`;
+    const sent = (marker: string) =>
+      (recorded.get(page) ?? []).filter(
+        (query) => query.includes(marker) && query.includes(since)
+      ).length;
+    await expect.poll(() => sent("ItemType = 'Audio'")).toBeGreaterThan(0);
+    await expect.poll(() => sent("ItemType = 'TvChannel'")).toBeGreaterThan(0);
+    await expect.poll(() => sent("strftime('%Y-%m'")).toBeGreaterThan(0);
   }
 );
