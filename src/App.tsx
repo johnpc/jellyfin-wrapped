@@ -35,6 +35,7 @@ import TopTenPage from "./components/pages/TopTenPage";
 import FirstWatchedPage from "./components/pages/FirstWatchedPage";
 import NewThisYearPage from "./components/pages/NewThisYearPage";
 import { useEffect } from "react";
+import { pageName } from "./state/story";
 import ActivityCalendarPage from "./components/pages/ActivityCalendarPage";
 import SummaryPage from "./components/pages/SummaryPage";
 import Navigation from "./components/Navigation";
@@ -55,8 +56,9 @@ const queryClient = new QueryClient({
   },
 });
 
-// Layout component that wraps all routes
-function ScrollToTop() {
+// On every route change: scroll to the top, name the browser tab, and tell screen readers
+// which page they are on.
+function RouteEffects() {
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -64,9 +66,19 @@ function ScrollToTop() {
       top: 0,
       behavior: "smooth",
     });
+    document.title = `${pageName(pathname)} · Jellyfin Wrapped`;
   }, [pathname]);
 
-  return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="route-announcement"
+      className="wrapped-sr-only"
+    >
+      {pageName(pathname)}
+    </div>
+  );
 }
 
 function RootLayout() {
@@ -96,7 +108,17 @@ function RootLayout() {
         </div>
       )}
     >
-      <ScrollToTop />
+      <a
+        className="wrapped-skip-link"
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <RouteEffects />
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <TimeframeProvider>

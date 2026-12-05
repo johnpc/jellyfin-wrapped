@@ -41,6 +41,7 @@ export function LoadingPage() {
         <div style={{ maxWidth: "400px", margin: "0 auto" }}>
           <div
             role="progressbar"
+            aria-label="Loading your stats"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}

@@ -224,3 +224,8 @@ Then("the menu button covers nothing in the open menu", async ({ page }) => {
     .toBe(0);
   expect(await textUnderMenu(page, true)).toEqual([]);
 });
+
+Then("the skip link's text can be read", async ({ page }) => {
+  const [link] = await contrasts(page, ".wrapped-skip-link");
+  expect(link.ratio).toBeGreaterThanOrEqual(4.5);
+});

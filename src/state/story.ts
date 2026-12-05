@@ -99,3 +99,16 @@ export function storyPosition(
     isLast: !next,
   };
 }
+
+const OTHER_PAGES: Record<string, string> = {
+  "/": "Welcome",
+  "/configure": "Connect to Jellyfin",
+  "/loading": "Loading your stats",
+};
+
+/** The name of a route, for the browser tab and the screen reader announcement. */
+export function pageName(pathname: string): string {
+  const lower = pathname.toLowerCase();
+  const story = STORY.find((entry) => entry.path.toLowerCase() === lower);
+  return story?.name ?? OTHER_PAGES[lower] ?? "Jellyfin Wrapped";
+}

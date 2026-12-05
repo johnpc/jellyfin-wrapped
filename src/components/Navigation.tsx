@@ -50,6 +50,8 @@ const Navigation = () => {
       <SideNav
         as={motion.div}
         data-testid="side-nav"
+        // A closed menu is off screen, so the keyboard must not stop on it.
+        {...({ inert: !isOpen } as object)}
         aria-label="Pages"
         initial={{ x: "-100%" }}
         animate={{ x: isOpen ? 0 : "-100%" }}
@@ -66,16 +68,16 @@ const Navigation = () => {
 
         <NavList>
           {visibleStory(kinds).map((item) => (
-            <NavItem
-              key={item.path}
-              isActive={isCurrent(item.path)}
-              aria-current={isCurrent(item.path) ? "page" : undefined}
-              onClick={() => {
-                void navigate(item.path);
-                setIsOpen(false);
-              }}
-            >
-              {item.name}
+            <NavItem key={item.path} isActive={isCurrent(item.path)}>
+              <NavLinkButton
+                aria-current={isCurrent(item.path) ? "page" : undefined}
+                onClick={() => {
+                  void navigate(item.path);
+                  setIsOpen(false);
+                }}
+              >
+                {item.name}
+              </NavLinkButton>
             </NavItem>
           ))}
         </NavList>
@@ -143,10 +145,21 @@ const NavList = styled("ul", {
   flexGrow: 1,
 });
 
-const NavItem = styled("li", {
+const NavLinkButton = styled("button", {
+  display: "block",
+  width: "100%",
+  minHeight: "44px",
   padding: "12px 20px",
-  color: "white",
+  background: "none",
+  border: "none",
+  color: "inherit",
+  font: "inherit",
+  textAlign: "left",
   cursor: "pointer",
+});
+
+const NavItem = styled("li", {
+  color: "white",
   transition: "all 0.2s ease",
   borderLeft: "4px solid transparent",
 

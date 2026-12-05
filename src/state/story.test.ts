@@ -3,6 +3,7 @@ import {
   STORY,
   STORY_EXIT,
   STORY_START,
+  pageName,
   storyPosition,
   storyStart,
   visibleStory,
@@ -122,5 +123,20 @@ describe("story order", () => {
       expect(storyStart(["music"])).toBe("/audio");
       expect(storyStart([])).toBe("/minutes-per-day");
     });
+  });
+});
+
+describe("page names", () => {
+  it("names a story page, whatever the case of its path", () => {
+    expect(pageName("/movies")).toBe("Movies");
+    expect(pageName("/toptEN")).toBe("Top 10");
+  });
+  it("names the pages outside the story", () => {
+    expect(pageName("/")).toBe("Welcome");
+    expect(pageName("/configure")).toBe("Connect to Jellyfin");
+    expect(pageName("/loading")).toBe("Loading your stats");
+  });
+  it("falls back to the app's name for a route it does not know", () => {
+    expect(pageName("/nowhere")).toBe("Jellyfin Wrapped");
   });
 });

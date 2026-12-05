@@ -14,7 +14,7 @@ export type PageShareCapture = {
   /** The card to keep off screen while it is captured, or null. */
   card: ReactNode;
   cardRef: RefObject<HTMLDivElement | null>;
-  pageRef: RefObject<HTMLDivElement | null>;
+  pageRef: RefObject<HTMLElement | null>;
   boxRef: RefObject<HTMLDivElement | null>;
   capture: () => Promise<Blob>;
 };
@@ -33,7 +33,7 @@ export function usePageShareCapture(options: {
   shareCard?: ReactNode;
 }): PageShareCapture {
   const { pathname, backgroundColor, shareRef, shareCard } = options;
-  const pageRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [building, setBuilding] = useState(false);
