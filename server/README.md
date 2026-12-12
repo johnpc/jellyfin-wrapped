@@ -58,6 +58,9 @@ users' browsers.
 | `MAX_CONCURRENT_LOADS`       | `3`      | Users loading data from Jellyfin at once.                                   |
 | `AUTH_FAIL_LIMIT_PER_MINUTE` | `20`     | Failed sign-ins per client address per minute.                              |
 | `TRUST_PROXY_HOPS`           | `0`      | Reverse proxies in front of this server. See below.                         |
+| `JELLYFIN_USERNAME`          | -        | With `JELLYFIN_PASSWORD`: sign visitors in as this user. See below.         |
+| `JELLYFIN_PASSWORD`          | -        | Its password. `JELLYFIN_PASSWORD_FILE` reads it from a file instead.        |
+| `JELLYFIN_AUTH_TOKEN`        | -        | Or a session token of that user. `JELLYFIN_AUTH_TOKEN_FILE` for a file.     |
 
 ### Putting it behind reverse proxies
 
@@ -70,6 +73,23 @@ right, so a client cannot choose its own address by sending the header.
 
 Check it: make a request with a bad token and confirm the `auth_failed` log line shows your
 real address, not a container address.
+
+### Auto sign-in
+
+With `JELLYFIN_USERNAME` and `JELLYFIN_PASSWORD`, or `JELLYFIN_AUTH_TOKEN`, set,
+`POST /api/auto-sign-in` answers `{"token", "userId", "username"}` and the app signs a fresh
+visitor in with it instead of showing its form. Without them it answers 204 (nothing to
+hand out) and the form is shown.
+
+- The server signs in once (device id `jellyfin-wrapped-auto-sign-in`) and shares that one
+  session with every visitor. It signs in again only when Jellyfin stops accepting it.
+- The password is never sent to a browser or logged. **The token is sent to every visitor**:
+  that is what lets the browser talk to Jellyfin, so anyone who can reach the site can act
+  as that user in Jellyfin. Use it only where every visitor is trusted, with a dedicated user.
+- An administrator's session is refused (403), whether it comes from a password or a token.
+- Requests are limited per client address (`RATE_LIMIT_PER_MINUTE`).
+- Signing out in the app leaves the shared session alone. To revoke it, remove the device in
+  Jellyfin's Dashboard → Devices.
 
 ### Plugin retention
 

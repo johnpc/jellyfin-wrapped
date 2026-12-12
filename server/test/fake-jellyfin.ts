@@ -6,10 +6,21 @@ export const ALICE = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 export const BOB = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 /** A user with no recorded plays. */
 export const CAROL = "cccccccccccccccccccccccccccccccc";
-export const TOKENS: Record<string, { id: string; name: string }> = {
+/** An administrator, whose token auto sign-in must never hand out. */
+export const ROOT = "dddddddddddddddddddddddddddddddd";
+export const TOKENS: Record<
+  string,
+  { id: string; name: string; isAdmin?: boolean }
+> = {
   "token-alice": { id: ALICE, name: "alice" },
   "token-bob": { id: BOB, name: "bob" },
   "token-carol": { id: CAROL, name: "carol" },
+  "token-root": { id: ROOT, name: "root", isAdmin: true },
+};
+/** Passwords the fake accepts at /Users/AuthenticateByName: username -> [password, token]. */
+export const PASSWORDS: Record<string, [string, string]> = {
+  alice: ["alice password ", "token-alice"],
+  root: ["root-password", "token-root"],
 };
 
 export const COLUMNS = [
@@ -122,8 +133,24 @@ export function startFakeJellyfin(calls: Call[]): Promise<http.Server> {
       return json(200, {
         Id: user.id,
         Name: user.name,
-        Policy: { IsDisabled: false },
+        Policy: { IsDisabled: false, IsAdministrator: user.isAdmin === true },
       });
+    }
+
+    if (path === "/Users/AuthenticateByName" && req.method === "POST") {
+      let raw = "";
+      req.on("data", (c: Buffer) => (raw += c.toString()));
+      req.on("end", () => {
+        const { Username, Pw } = JSON.parse(raw) as {
+          Username: string;
+          Pw: string;
+        };
+        calls.push({ path, token: tokenValue });
+        const entry = PASSWORDS[Username];
+        if (!entry || entry[0] !== Pw) return json(401, {});
+        return json(200, { AccessToken: entry[1] });
+      });
+      return;
     }
 
     if (

@@ -55,3 +55,79 @@ describe("admin key configuration", () => {
     assert.throws(() => loadConfig({ ...base }), /must be set/);
   });
 });
+
+describe("auto sign-in configuration (#12)", () => {
+  const withKey = { ...base, JELLYFIN_API_KEY: "abc123" };
+
+  it("is off unless an account is set", () => {
+    assert.equal(loadConfig(withKey).autoSignIn, undefined);
+  });
+
+  it("reads a username and password, keeping spaces in the password", () => {
+    const config = loadConfig({
+      ...withKey,
+      JELLYFIN_USERNAME: "wrapped",
+      JELLYFIN_PASSWORD: " pass word ",
+    });
+    assert.deepEqual(config.autoSignIn, {
+      kind: "password",
+      username: "wrapped",
+      password: " pass word ",
+    });
+  });
+
+  it("reads the password from a file, dropping only its line ending", () => {
+    const config = loadConfig(
+      {
+        ...withKey,
+        JELLYFIN_USERNAME: "wrapped",
+        JELLYFIN_PASSWORD_FILE: "/run/pw",
+      },
+      () => " secret \n"
+    );
+    assert.deepEqual(config.autoSignIn, {
+      kind: "password",
+      username: "wrapped",
+      password: " secret ",
+    });
+  });
+
+  it("reads a token, from the environment or a file", () => {
+    assert.deepEqual(
+      loadConfig({ ...withKey, JELLYFIN_AUTH_TOKEN: "tok_123" }).autoSignIn,
+      { kind: "token", token: "tok_123" }
+    );
+    assert.deepEqual(
+      loadConfig(
+        { ...withKey, JELLYFIN_AUTH_TOKEN_FILE: "/run/token" },
+        (path) => (path === "/run/token" ? "tok_123\n" : "abc123")
+      ).autoSignIn,
+      { kind: "token", token: "tok_123" }
+    );
+  });
+
+  it("refuses half an account, two accounts, or a token that is not plain", () => {
+    assert.throws(
+      () => loadConfig({ ...withKey, JELLYFIN_USERNAME: "wrapped" }),
+      /must be set together/
+    );
+    assert.throws(
+      () => loadConfig({ ...withKey, JELLYFIN_PASSWORD: "x" }),
+      /must be set together/
+    );
+    assert.throws(
+      () =>
+        loadConfig({
+          ...withKey,
+          JELLYFIN_AUTH_TOKEN: "tok",
+          JELLYFIN_USERNAME: "wrapped",
+          JELLYFIN_PASSWORD: "x",
+        }),
+      /not both/
+    );
+    assert.throws(
+      () => loadConfig({ ...withKey, JELLYFIN_AUTH_TOKEN: 'tok"; x' }),
+      /not allowed/
+    );
+  });
+});

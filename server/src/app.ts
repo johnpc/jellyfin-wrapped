@@ -2,6 +2,7 @@ import http from "node:http";
 import type { Config } from "./config.js";
 import { JellyfinClient, UpstreamError } from "./jellyfin.js";
 import { UserDbCache } from "./cache.js";
+import { AutoSession, AutoSignInRefusedError } from "./autoSignIn.js";
 import {
   ConcurrencyGate,
   RateLimiter,
@@ -145,6 +146,30 @@ export function createApp({
     config.maxInflightPerUser,
     config.maxQueuedPerUser
   );
+  const autoSession = config.autoSignIn
+    ? new AutoSession(config.autoSignIn, jellyfin)
+    : null;
+  const autoSignInLimiter = new RateLimiter(config.rateLimitPerMinute);
+
+  /** Hands a visitor the configured account's session token (#12). */
+  async function handleAutoSignIn(
+    req: http.IncomingMessage,
+    res: http.ServerResponse
+  ): Promise<void> {
+    // Not configured: nothing to hand out, and no error for the browser to log.
+    if (!autoSession) {
+      res.writeHead(204, { "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
+    const ip = clientIp(req, config.trustProxyHops);
+    const waitSeconds = autoSignInLimiter.hit(ip);
+    if (waitSeconds > 0) {
+      logEvent("rate_limited", { ip });
+      throw new HttpError(429, "Too many requests", waitSeconds);
+    }
+    sendJson(res, 200, await autoSession.get());
+  }
 
   async function handlePlaybackReport(
     req: http.IncomingMessage,
@@ -208,6 +233,12 @@ export function createApp({
         sendJson(res, 200, { status: "ok" });
         return;
       }
+      if (path === "/api/auto-sign-in") {
+        if (req.method !== "POST")
+          throw new HttpError(405, "Method not allowed");
+        await handleAutoSignIn(req, res);
+        return;
+      }
       if (path === "/api/playback-report") {
         if (req.method !== "POST")
           throw new HttpError(405, "Method not allowed");
@@ -234,6 +265,8 @@ export function createApp({
         return sendJson(res, 400, { error: error.message });
       if (error instanceof DatabaseClosedError)
         return sendJson(res, 503, { error: error.message });
+      if (error instanceof AutoSignInRefusedError)
+        return sendJson(res, 403, { error: error.message });
       if (error instanceof UpstreamError)
         return sendJson(res, error.status, { error: error.message });
       console.error("[server] Unexpected error:", error);

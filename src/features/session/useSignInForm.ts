@@ -1,7 +1,8 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { getEnvVar } from "@/lib/jellyfin-api";
 import { useSession } from "./useSession";
+import { useAutoSignIn } from "./useAutoSignIn";
 import {
   isRemembered,
   loadStoredCredentials,
@@ -28,6 +29,7 @@ export function useSignInForm() {
   const [token, setToken] = useState("");
   const [remember, setRemember] = useState(isRemembered);
   const [method, setMethod] = useState<AuthMethod>("password");
+  useAutoSignIn(useCallback(() => void navigate(NEXT_PAGE), [navigate]));
 
   const field =
     (set: (value: string) => void) => (e: ChangeEvent<HTMLInputElement>) =>
