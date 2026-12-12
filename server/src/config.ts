@@ -1,5 +1,13 @@
 import { readFileSync } from "node:fs";
 
+/**
+ * A Jellyfin account the backend signs visitors in with, so nobody has to type anything
+ * (#12). The password stays on the server; every visitor receives the session token.
+ */
+export type AutoSignIn =
+  | { kind: "password"; username: string; password: string }
+  | { kind: "token"; token: string };
+
 export interface Config {
   /** Address the server uses to reach Jellyfin (can differ from the address browsers use). */
   jellyfinUrl: string;
@@ -30,6 +38,8 @@ export interface Config {
   authFailLimitPerMinute: number;
   /** Number of reverse proxies in front of this server (0 = none, use the socket address). */
   trustProxyHops: number;
+  /** The account visitors are signed in with. Unset: everyone signs in themselves. */
+  autoSignIn?: AutoSignIn;
 }
 
 function intFromEnv(
@@ -49,27 +59,61 @@ function intFromEnv(
 }
 
 /**
- * The admin key comes from JELLYFIN_API_KEY, or from the file named by JELLYFIN_API_KEY_FILE.
- * A file keeps the key out of the process environment, `docker inspect` and crash reports.
+ * A secret comes from NAME, or from the file named by NAME_FILE. A file keeps it out of the
+ * process environment, `docker inspect` and crash reports.
  */
-function readApiKey(
+function readSecret(
   env: NodeJS.ProcessEnv,
-  readFile: (path: string) => string
+  name: string,
+  readFile: (path: string) => string,
+  clean: (contents: string) => string = (contents) => contents.trim()
 ): string | undefined {
-  const file = env.JELLYFIN_API_KEY_FILE;
-  if (!file) return env.JELLYFIN_API_KEY || undefined;
-  if (env.JELLYFIN_API_KEY) {
-    throw new Error(
-      "Set either JELLYFIN_API_KEY or JELLYFIN_API_KEY_FILE, not both"
-    );
+  const file = env[`${name}_FILE`];
+  if (!file) return env[name] || undefined;
+  if (env[name]) {
+    throw new Error(`Set either ${name} or ${name}_FILE, not both`);
   }
   let contents: string;
   try {
     contents = readFile(file);
   } catch {
-    throw new Error(`Cannot read JELLYFIN_API_KEY_FILE (${file})`);
+    throw new Error(`Cannot read ${name}_FILE (${file})`);
   }
-  return contents.trim() || undefined;
+  return clean(contents) || undefined;
+}
+
+/** JELLYFIN_USERNAME with JELLYFIN_PASSWORD, or JELLYFIN_AUTH_TOKEN; each secret may be a _FILE. */
+function readAutoSignIn(
+  env: NodeJS.ProcessEnv,
+  readFile: (path: string) => string
+): AutoSignIn | undefined {
+  const username = env.JELLYFIN_USERNAME?.trim() || undefined;
+  // Spaces may belong to a password; only the file's line ending is dropped.
+  const password = readSecret(env, "JELLYFIN_PASSWORD", readFile, (contents) =>
+    contents.replace(/\r?\n$/, "")
+  );
+  const token = readSecret(env, "JELLYFIN_AUTH_TOKEN", readFile);
+  if (token && (username || password)) {
+    throw new Error(
+      "Set either JELLYFIN_AUTH_TOKEN or JELLYFIN_USERNAME and JELLYFIN_PASSWORD, not both"
+    );
+  }
+  if (token) {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(token)) {
+      throw new Error(
+        "JELLYFIN_AUTH_TOKEN contains characters that are not allowed"
+      );
+    }
+    return { kind: "token", token };
+  }
+  if (!username !== !password) {
+    throw new Error(
+      "JELLYFIN_USERNAME and JELLYFIN_PASSWORD must be set together"
+    );
+  }
+  return username && password
+    ? { kind: "password", username, password }
+    : undefined;
 }
 
 export function loadConfig(
@@ -77,7 +121,7 @@ export function loadConfig(
   readFile: (path: string) => string = (path) => readFileSync(path, "utf8")
 ): Config {
   const jellyfinUrl = env.JELLYFIN_SERVER_URL?.replace(/\/+$/, "");
-  const apiKey = readApiKey(env, readFile);
+  const apiKey = readSecret(env, "JELLYFIN_API_KEY", readFile);
   if (!jellyfinUrl || !apiKey) {
     throw new Error(
       "JELLYFIN_SERVER_URL and JELLYFIN_API_KEY (or JELLYFIN_API_KEY_FILE) must be set"
@@ -112,5 +156,6 @@ export function loadConfig(
       100000
     ),
     trustProxyHops: intFromEnv(env, "TRUST_PROXY_HOPS", 0, 0, 10),
+    autoSignIn: readAutoSignIn(env, readFile),
   };
 }

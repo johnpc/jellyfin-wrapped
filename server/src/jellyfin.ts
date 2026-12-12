@@ -21,6 +21,8 @@ export class UpstreamError extends Error {
 export interface JellyfinUser {
   id: string;
   name: string;
+  /** An administrator's token is never handed to visitors (auto sign-in, #12). */
+  isAdmin: boolean;
 }
 
 export interface ColumnDef {
@@ -124,13 +126,15 @@ export class JellyfinClient {
     const data = (await response.json()) as {
       Id?: unknown;
       Name?: unknown;
-      Policy?: { IsDisabled?: unknown };
+      Policy?: { IsDisabled?: unknown; IsAdministrator?: unknown };
     };
     if (!isGuid(data.Id) || data.Policy?.IsDisabled === true) return null;
 
     const user: JellyfinUser = {
       id: data.Id,
       name: typeof data.Name === "string" ? data.Name : "",
+      // Anything but a plain false counts as an administrator, so a doubt never leaks one.
+      isAdmin: data.Policy?.IsAdministrator !== false,
     };
     if (this.tokenCache.size >= MAX_TOKEN_ENTRIES) {
       const oldest = this.tokenCache.keys().next().value;
@@ -138,6 +142,47 @@ export class JellyfinClient {
     }
     this.tokenCache.set(token, { user, expires: now + TOKEN_TTL_MS });
     return user;
+  }
+
+  /**
+   * Sign in with a username and password, as a Jellyfin app does. Returns the new session's
+   * token, or null when Jellyfin refuses the account. Used only for auto sign-in (#12).
+   */
+  async authenticateByName(
+    username: string,
+    password: string
+  ): Promise<string | null> {
+    let response: Response;
+    try {
+      response = await this.fetchImpl(
+        `${this.config.jellyfinUrl}/Users/AuthenticateByName`,
+        {
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            "Content-Type": "application/json",
+            // Its own device id: Jellyfin ends a device's earlier session when it signs in again.
+            Authorization:
+              'MediaBrowser Client="Jellyfin Wrapped", Device="Server", DeviceId="jellyfin-wrapped-auto-sign-in", Version="1.0.0"',
+          },
+          body: JSON.stringify({ Username: username, Pw: password }),
+          signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS),
+        }
+      );
+    } catch {
+      throw new UpstreamError("Could not reach Jellyfin to sign in");
+    }
+    if (response.status === 401 || response.status === 403) return null;
+    if (!response.ok) {
+      throw new UpstreamError(
+        `Jellyfin returned ${response.status} while signing in`
+      );
+    }
+    const data = (await response.json()) as { AccessToken?: unknown };
+    return typeof data.AccessToken === "string" &&
+      TOKEN_PATTERN.test(data.AccessToken)
+      ? data.AccessToken
+      : null;
   }
 
   /** Run a query on the plugin with the admin API key. */

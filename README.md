@@ -192,6 +192,25 @@ Server mode is on whenever the frontend runs without `JELLYFIN_API_KEY`. Setting
 brings back the original behavior. The backend's design, security model and every setting are documented in
 [`server/README.md`](server/README.md). Run its tests with `npm run server:test`.
 
+### Signing visitors in automatically (server mode only)
+
+For a private deployment with one viewer, such as a wall display or your own home network,
+the backend can sign every visitor in with one Jellyfin account, so nobody types anything.
+Set these on the **backend** (`.env.server`), never on the frontend:
+
+- `JELLYFIN_USERNAME` and `JELLYFIN_PASSWORD` (or `JELLYFIN_PASSWORD_FILE`), or
+- `JELLYFIN_AUTH_TOKEN` (or `JELLYFIN_AUTH_TOKEN_FILE`): a session token from that user.
+
+The frontend also needs `JELLYFIN_SERVER_URL`. An admin API key can't do this: it belongs
+to the whole server, not to a user.
+
+**What this exposes:** the password stays on the backend, but every visitor is handed that
+user's Jellyfin session token, so anyone who can open the site can use Jellyfin as that user
+(browse and play the library, see their history, change their settings) until the session
+is ended in Jellyfin's Dashboard → Devices. Only use it where every visitor is trusted, ideally a
+dedicated Jellyfin user. The backend refuses to hand out an administrator's session. After
+**Sign out** the form stays; reloading the page signs in again.
+
 The Playback Reporting plugin keeps about three months of history by default.
 Raise its retention if you want previous years.
 
