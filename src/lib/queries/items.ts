@@ -106,6 +106,8 @@ export const getItemDtosByIds = async (
               item.AlbumArtists?.[0]?.Name ??
               item.Artists?.[0] ??
               item.ArtistItems?.[0]?.Name,
+            albumId: item.AlbumId,
+            album: item.Album,
           };
 
           setCacheValue(
@@ -146,6 +148,8 @@ export const getItemDtosByIds = async (
             item.data.AlbumArtists?.[0]?.Name ??
             item.data.Artists?.[0] ??
             item.data.ArtistItems?.[0]?.Name,
+          albumId: item.data.AlbumId,
+          album: item.data.Album,
         };
         setCacheValue(
           `${ITEM_CACHE_PREFIX}${itemId}`,
