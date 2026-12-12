@@ -20,10 +20,7 @@ describe("fetchAutoSignInToken", () => {
   it("asks with a POST to the backend's own path", async () => {
     let seen: [string, RequestInit | undefined] | undefined;
     await fetchAutoSignInToken((input, init) => {
-      seen = [
-        input instanceof Request ? input.url : input.toString(),
-        init,
-      ];
+      seen = [input instanceof Request ? input.url : input.toString(), init];
       return Promise.resolve(new Response("{}", { status: 404 }));
     });
     expect(seen?.[0]).toBe("/api/auto-sign-in");
