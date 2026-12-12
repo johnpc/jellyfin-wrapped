@@ -47,8 +47,8 @@ export const getCacheValue = (key: string): string | null => {
 
 // Prefix of cached items. Change it when the cached shape changes, and list the one it
 // replaces below so that its entries are removed.
-export const ITEM_CACHE_PREFIX = "item3_";
-const OLD_ITEM_CACHE_PREFIXES = ["item_", "item2_"];
+export const ITEM_CACHE_PREFIX = "item4_";
+const OLD_ITEM_CACHE_PREFIXES = ["item_", "item2_", "item3_"];
 let purgedOldItems = false;
 
 // Entries under an old prefix are never read again, so free their space. Once per page load.

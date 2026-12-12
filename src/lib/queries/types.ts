@@ -18,6 +18,9 @@ export type SimpleItemDto = {
   imageId?: string | null;
   // First credited artist of a track, for the share cards.
   artist?: string | null;
+  // The album a track belongs to, for the top albums.
+  albumId?: string | null;
+  album?: string | null;
 };
 
 export interface PunchCardData {

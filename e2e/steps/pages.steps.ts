@@ -75,6 +75,12 @@ Then("the page says {string}", async ({ page }, text: string) => {
   await expect(page.getByText(text)).toBeVisible();
 });
 
+Then("the top albums are {string}", async ({ page }, names: string) => {
+  await expect(page.getByTestId("top-album").locator("h3")).toHaveText(
+    names.split(", ")
+  );
+});
+
 Then("the page does not say {string}", async ({ page }, text: string) => {
   await expect(page.getByText(text)).toHaveCount(0);
 });

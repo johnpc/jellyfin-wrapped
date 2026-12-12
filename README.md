@@ -16,7 +16,7 @@ A web application that generates personalized year-in-review statistics for your
 ## Features
 
 - 📊 View your most watched movies and TV shows
-- 🎵 See your most played music
+- 🎵 See your most played songs and albums
 - ⏱️ Track your total watching/listening time
 - 📈 Get insights into your viewing habits
 - 🗓️ Choose a timeframe: the last 12, 6 or 3 months, last or current month, a calendar year, or all time
