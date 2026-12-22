@@ -1,6 +1,7 @@
 // @stateMachine('Share all')
 // Downloading every page's image: idle → drawing(pages, done) → ready(zip) / failed → idle on
 // close. One page is drawn at a time; `done` pages are behind it. Closing while drawing cancels.
+// An administrator can draw every user in turn (#114): USER names the next one and their pages.
 
 export type ShareAllResult = {
   zip: File;
@@ -10,14 +11,23 @@ export type ShareAllResult = {
   incomplete: boolean;
 };
 
+/** Whose pages are being drawn, when it is not only the signed-in user's. */
+export type DrawnUser = { name: string; index: number; total: number };
+
 export type ShareAllState =
   | { phase: "idle" }
-  | { phase: "drawing"; pages: readonly string[]; done: number }
+  | {
+      phase: "drawing";
+      pages: readonly string[];
+      done: number;
+      user?: DrawnUser;
+    }
   | ({ phase: "ready" } & ShareAllResult)
   | { phase: "failed" };
 
 export type ShareAllEvent =
   | { type: "START"; pages: readonly string[] }
+  | { type: "USER"; pages: readonly string[]; user: DrawnUser }
   | { type: "PAGE_DONE" }
   | { type: "ZIPPED"; result: ShareAllResult }
   | { type: "FAILED" }
@@ -37,6 +47,13 @@ export function shareAllReducer(
   // Everything else is news about a drawing in progress.
   if (state.phase !== "drawing") return state;
   switch (event.type) {
+    case "USER":
+      return {
+        phase: "drawing",
+        pages: event.pages,
+        done: 0,
+        user: event.user,
+      };
     case "PAGE_DONE":
       return { ...state, done: Math.min(state.done + 1, state.pages.length) };
     case "ZIPPED":

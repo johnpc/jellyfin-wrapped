@@ -5,6 +5,7 @@ import {
   getAdminJellyfinApi,
   getAuthenticatedJellyfinApi,
   getEnvVar,
+  getViewedUserId,
   rememberActiveUserId,
   reportSessionExpired,
 } from "../jellyfin-api";
@@ -36,7 +37,10 @@ export const formatEndDateForSql = (date: Date): string => {
   return format(end, "yyyy-MM-dd") + " 23:59:59.9999999";
 };
 
+/** The user every query is about: the one being looked at, else the signed-in one. */
 export const getCurrentUserId = async (): Promise<string> => {
+  const viewed = getViewedUserId();
+  if (viewed) return viewed;
   const known = getActiveCredentials()?.userId;
   if (known) return known;
   const { getUserApi } = await import("@jellyfin/sdk/lib/utils/api");
@@ -70,16 +74,21 @@ const fetchWithAdminKey = (queryString: string): Promise<Response> => {
 };
 
 // Server mode: no admin key in the browser. The backend checks the user's own
-// Jellyfin token and only runs the query against that user's playback data.
+// Jellyfin token and only runs the query against that user's playback data (or, for an
+// administrator, the data of the user they are looking at).
 const fetchThroughServer = async (queryString: string): Promise<Response> => {
   const api = await getAuthenticatedJellyfinApi();
+  // Named only when looking at another user; the backend allows that to administrators.
+  const userId = getViewedUserId();
   const res = await fetch("/api/playback-report", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${api.accessToken}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ query: queryString }),
+    body: JSON.stringify(
+      userId ? { query: queryString, userId } : { query: queryString }
+    ),
   });
   if (res.status === 401) {
     throw reportSessionExpired();

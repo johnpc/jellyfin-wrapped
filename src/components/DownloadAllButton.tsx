@@ -1,8 +1,10 @@
 import { createElement } from "react";
 import { Button, Dialog, Flex, Progress } from "@radix-ui/themes";
-import { Download } from "lucide-react";
+import { Download, Users } from "lucide-react";
 import { SHARE_CARDS } from "@/components/share/registry";
-import { useShareAll } from "@/hooks/useShareAll";
+import { useMe } from "@/hooks/queries/useMe";
+import { useUsers } from "@/hooks/queries/useUsers";
+import type { ShareAll } from "@/hooks/useShareAll";
 import { pageColor } from "@/lib/page-colors";
 import { canShareFile, saveFile, shareFile } from "@/lib/share";
 import { OFFSCREEN } from "@/lib/share-constants";
@@ -12,8 +14,13 @@ function message(state: ShareAllState): string {
   switch (state.phase) {
     case "idle":
       return "";
-    case "drawing":
-      return `Drawing page ${Math.min(state.done + 1, state.pages.length)} of ${state.pages.length}…`;
+    case "drawing": {
+      const who = state.user
+        ? ` for ${state.user.name} (${state.user.index + 1} of ${state.user.total})`
+        : "";
+      if (!state.pages.length) return `Loading${who}…`;
+      return `Drawing page ${Math.min(state.done + 1, state.pages.length)} of ${state.pages.length}${who}…`;
+    }
     case "ready":
       return (
         `${state.count} ${state.count === 1 ? "image" : "images"} saved in ${state.zip.name}.` +
@@ -26,22 +33,46 @@ function message(state: ShareAllState): string {
   }
 }
 
-/** Saves the share image of every page in one zip. */
-export function DownloadAllButton() {
-  const { state, boardRef, start, close } = useShareAll();
+// Fixed colours: high contrast turns the page's grays white, a gray button's fill too.
+const DARK = { backgroundColor: "#1c2024", color: "#fff" };
+
+type Props = { shareAll: ShareAll };
+
+/** Saves the share image of every page in one zip; for an administrator, of every user's. */
+export function DownloadAllButtons({ shareAll }: Props) {
+  const { start, startEveryone } = shareAll;
+  const { data: me } = useMe();
+  const { data: users } = useUsers();
+  const everyone =
+    me?.isAdmin === true && users !== undefined && users.length > 1;
+
+  return (
+    <Flex direction="column" align="center" gap="3">
+      <Button size="3" style={DARK} onClick={start}>
+        <Download size={18} aria-hidden />
+        Download all images
+      </Button>
+      {everyone && (
+        <Button size="3" style={DARK} onClick={() => startEveryone(users)}>
+          <Users size={18} aria-hidden />
+          Download for everyone
+        </Button>
+      )}
+    </Flex>
+  );
+}
+
+/**
+ * The drawing board and the progress dialog. Mounted beside the page rather than in it,
+ * so the page going back to its spinner (as it does when the user changes) does not stop
+ * the drawing.
+ */
+export function DownloadAllDialog({ shareAll }: Props) {
+  const { state, boardRef, start, close } = shareAll;
   const path = pageBeingDrawn(state);
 
   return (
     <>
-      {/* Fixed colours: high contrast turns the page's grays white, a gray button's fill too. */}
-      <Button
-        size="3"
-        style={{ backgroundColor: "#1c2024", color: "#fff" }}
-        onClick={start}
-      >
-        <Download size={18} aria-hidden />
-        Download all images
-      </Button>
       {path && (
         <div aria-hidden style={OFFSCREEN}>
           <div ref={boardRef}>
@@ -64,7 +95,7 @@ export function DownloadAllButton() {
           {state.phase === "drawing" && (
             <Progress
               value={state.done}
-              max={state.pages.length}
+              max={Math.max(state.pages.length, 1)}
               aria-label="Pages drawn"
             />
           )}

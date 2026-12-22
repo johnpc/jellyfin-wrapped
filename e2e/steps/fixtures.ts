@@ -48,6 +48,7 @@ export async function seedSession(
       localStorage.setItem("jellyfinUsername", "john");
       localStorage.removeItem("jellyfinwrapped_hidden_items");
       sessionStorage.removeItem("jellyfin-wrapped-timeframe");
+      sessionStorage.removeItem("jellyfin-wrapped-view-as");
     },
     { token, server: FAKE_JELLYFIN }
   );

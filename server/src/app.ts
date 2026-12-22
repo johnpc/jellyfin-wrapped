@@ -1,6 +1,6 @@
 import http from "node:http";
 import type { Config } from "./config.js";
-import { JellyfinClient, UpstreamError } from "./jellyfin.js";
+import { JellyfinClient, UpstreamError, isGuid } from "./jellyfin.js";
 import { UserDbCache } from "./cache.js";
 import { AutoSession, AutoSignInRefusedError } from "./autoSignIn.js";
 import {
@@ -95,14 +95,23 @@ function bearerToken(req: http.IncomingMessage): string | null {
   return match?.[1] ?? null;
 }
 
-function parseQuery(body: string): string {
+interface ReportRequest {
+  query: string;
+  /** Whose plays to read. Absent: the signed-in user's own. */
+  userId?: string;
+}
+
+function parseBody(body: string): ReportRequest {
   let parsed: unknown;
   try {
     parsed = JSON.parse(body);
   } catch {
     throw new HttpError(400, "Body must be JSON");
   }
-  const query = (parsed as { query?: unknown } | null)?.query;
+  const { query, userId } = (parsed ?? {}) as {
+    query?: unknown;
+    userId?: unknown;
+  };
   if (
     typeof query !== "string" ||
     query.trim() === "" ||
@@ -110,7 +119,10 @@ function parseQuery(body: string): string {
   ) {
     throw new HttpError(400, 'Body must be {"query": "<SQL>"}');
   }
-  return query;
+  if (userId !== undefined && !isGuid(userId)) {
+    throw new HttpError(400, "userId must be a Jellyfin user id");
+  }
+  return { query, userId };
 }
 
 export interface App {
@@ -204,7 +216,14 @@ export function createApp({
       throw new HttpError(429, "Too many requests", waitSeconds);
     }
     // Read the body before taking a slot, so a request that never completes holds none.
-    const query = parseQuery(await readBody(req));
+    const { query, userId } = parseBody(await readBody(req));
+    // An administrator may read another user's plays (#114). Anyone else only their own;
+    // the user id is the verified one, never one the client sent.
+    const target = userId ?? user.id;
+    if (target !== user.id && !user.confirmedAdmin) {
+      logEvent("view_as_refused", { user: user.id });
+      throw new HttpError(403, "Only an administrator can view another user");
+    }
     // The page sends many queries at once; run a few and queue the rest instead of failing them.
     const release = await gate.acquire(user.id);
     if (!release) {
@@ -213,8 +232,7 @@ export function createApp({
     try {
       // The client may have left while this request waited for its slot; nothing to answer.
       if (res.destroyed) return;
-      // The data comes from the verified user id, never from anything the client sent.
-      const db = await cache.get(user.id);
+      const db = await cache.get(target);
       const result = await db.query(query, config.queryTimeoutMs);
       // Same shape (including the "colums" spelling) the playback reporting plugin returns.
       sendJson(res, 200, { colums: result.columns, results: result.rows });

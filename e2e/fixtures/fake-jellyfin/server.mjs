@@ -222,9 +222,15 @@ async function handle(req, res) {
     return empty(res, 204);
   }
   if (path === "/Users/Me") return json(res, 200, userDto(user));
+  // Listing users takes an administrator, as on Jellyfin.
+  if (path === "/Users")
+    return user.admin ? json(res, 200, USERS.map(userDto)) : empty(res, 403);
   if (path === "/Plugins") return json(res, 200, [PLUGIN]);
+  // Another user's data (?userId=) is for administrators only, as on Jellyfin.
+  const subject = url.searchParams.get("userId") ?? user.Id;
+  if (subject !== user.Id && !user.admin) return empty(res, 403);
   if (path === "/UserViews") {
-    const items = libraryViews(user.Id);
+    const items = libraryViews(subject);
     return json(res, 200, {
       Items: items,
       TotalRecordCount: items.length,

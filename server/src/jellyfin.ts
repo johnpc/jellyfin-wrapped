@@ -23,6 +23,8 @@ export interface JellyfinUser {
   name: string;
   /** An administrator's token is never handed to visitors (auto sign-in, #12). */
   isAdmin: boolean;
+  /** Jellyfin said so outright. Only this grants a look at another user's data (#114). */
+  confirmedAdmin: boolean;
 }
 
 export interface ColumnDef {
@@ -135,6 +137,7 @@ export class JellyfinClient {
       name: typeof data.Name === "string" ? data.Name : "",
       // Anything but a plain false counts as an administrator, so a doubt never leaks one.
       isAdmin: data.Policy?.IsAdministrator !== false,
+      confirmedAdmin: data.Policy?.IsAdministrator === true,
     };
     if (this.tokenCache.size >= MAX_TOKEN_ENTRIES) {
       const oldest = this.tokenCache.keys().next().value;

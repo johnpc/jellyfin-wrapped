@@ -101,7 +101,9 @@ describe("auto sign-in (#12)", () => {
         authenticateByName: () => Promise.resolve((valid = `t${++issued}`)),
         verifyToken: (token) =>
           Promise.resolve(
-            token === valid ? { id: ALICE, name: "u", isAdmin: false } : null
+            token === valid
+              ? { id: ALICE, name: "u", isAdmin: false, confirmedAdmin: false }
+              : null
           ),
       }
     );

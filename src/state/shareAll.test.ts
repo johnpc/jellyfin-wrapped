@@ -32,6 +32,28 @@ describe("share all", () => {
     expect(shareAllReducer(failed, { type: "START", pages })).toEqual(drawing);
   });
 
+  it("moves on to the next user's pages", () => {
+    const user = { name: "mia", index: 1, total: 3 };
+    const next = shareAllReducer(
+      { ...drawing, done: 2 },
+      { type: "USER", pages: ["/movies"], user }
+    );
+    expect(next).toEqual({
+      phase: "drawing",
+      pages: ["/movies"],
+      done: 0,
+      user,
+    });
+    expect(pageBeingDrawn(next)).toBe("/movies");
+    expect(
+      shareAllReducer(SHARE_ALL_IDLE, {
+        type: "USER",
+        pages: ["/movies"],
+        user,
+      })
+    ).toBe(SHARE_ALL_IDLE);
+  });
+
   it("ignores a second start while drawing", () => {
     expect(shareAllReducer(drawing, { type: "START", pages: [] })).toBe(
       drawing

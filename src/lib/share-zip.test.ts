@@ -21,6 +21,23 @@ describe("share zip", () => {
     expect(new TextDecoder().decode(files["02-oldest-movie.png"])).toBe("two");
   });
 
+  it("puts each user's images in a folder of their own", async () => {
+    const zip = await zipImages(
+      [
+        { path: "/movies", blob: new Blob(["a"]), folder: "john" },
+        { path: "/shows", blob: new Blob(["b"]), folder: "john" },
+        { path: "/movies", blob: new Blob(["c"]), folder: "José Luis" },
+      ],
+      "wrapped-everyone.zip"
+    );
+    const files = unzipSync(new Uint8Array(await zip.arrayBuffer()));
+    expect(Object.keys(files)).toEqual([
+      "john/01-movies.png",
+      "john/02-shows.png",
+      "José-Luis/01-movies.png",
+    ]);
+  });
+
   it("is named after the user and the timeframe", () => {
     expect(zipName("john", "last-month")).toBe("wrapped-john-last-month.zip");
     expect(zipName("José/Luis ", "year-2025")).toBe(
