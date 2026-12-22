@@ -113,6 +113,44 @@ Then("every image in the zip was drawn from a card", async ({ page }) => {
   expect(captures.map((c) => c.source)).toEqual(STORY.map(() => "card"));
 });
 
+// A card smaller than the image leaves its far corners transparent.
+Then("every image in the zip is filled to its edges", async ({ page }) => {
+  const images = Object.entries(files(page)).map(([name, data]) => ({
+    name,
+    base64: Buffer.from(data).toString("base64"),
+  }));
+  const unfilled = await page.evaluate(async (images) => {
+    const found: string[] = [];
+    for (const { name, base64 } of images) {
+      const img = new Image();
+      img.src = `data:image/png;base64,${base64}`;
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("No canvas");
+      context.drawImage(img, 0, 0);
+      const right = canvas.width - 1;
+      const bottom = canvas.height - 1;
+      const corners = [
+        [0, 0],
+        [right, 0],
+        [0, bottom],
+        [right, bottom],
+      ];
+      if (
+        corners.some(
+          ([x, y]) => context.getImageData(x, y, 1, 1).data[3] !== 255
+        )
+      )
+        found.push(name);
+    }
+    return found;
+  }, images);
+  expect(unfilled).toEqual([]);
+});
+
 Then("the download says that pages may be missing", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("pages may be missing");
 });

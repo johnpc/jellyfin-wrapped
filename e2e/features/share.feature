@@ -59,6 +59,7 @@ Feature: Share a page as an image
     Then a zip named "wrapped-john-last-12-months.zip" is downloaded
     And the zip holds a 720 by 1280 PNG for every page in the story, in order
     And every image in the zip was drawn from a card
+    And every image in the zip is filled to its edges
     And no word in the image is broken across lines
     And no page error was logged
 
@@ -70,6 +71,7 @@ Feature: Share a page as an image
     And I download all images
     Then a zip named "wrapped-casey-last-12-months.zip" is downloaded
     And the zip holds only "01-new-this-year.png, 02-summary.png"
+    And every image in the zip is filled to its edges
 
   Scenario: The zip skips pages for libraries the user cannot see
     Given I open the sign-in page

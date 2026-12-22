@@ -33,7 +33,12 @@ export function DownloadAllButton() {
 
   return (
     <>
-      <Button size="3" color="gray" highContrast onClick={start}>
+      {/* Fixed colours: high contrast turns the page's grays white, a gray button's fill too. */}
+      <Button
+        size="3"
+        style={{ backgroundColor: "#1c2024", color: "#fff" }}
+        onClick={start}
+      >
         <Download size={18} aria-hidden />
         Download all images
       </Button>
