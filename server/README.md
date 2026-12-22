@@ -91,6 +91,14 @@ hand out) and the form is shown.
 - Signing out in the app leaves the shared session alone. To revoke it, remove the device in
   Jellyfin's Dashboard → Devices.
 
+### Administrators viewing other users
+
+`POST /api/playback-report` takes an optional `"userId"` beside `"query"`. When it names
+someone other than the signed-in user, the server only answers if Jellyfin confirms that
+user is an administrator (`Policy.IsAdministrator` is `true` on `/Users/Me`); anyone else
+gets 403 and a `view_as_refused` log line. Without `userId`, or with your own, nothing
+changes. This is what lets an administrator open any user's wrapped in the app (#114).
+
 ### Plugin retention
 
 The Playback Reporting plugin deletes history older than its retention setting (about three

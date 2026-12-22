@@ -4,6 +4,7 @@ import { styled } from "@stitches/react";
 import { motion } from "framer-motion";
 import TimeframeSelector from "./TimeframeSelector";
 import { HighContrastToggle } from "./HighContrastToggle";
+import { ViewAsSelector } from "./ViewAsSelector";
 import { visibleStory } from "@/state/story";
 import { useLibraryKinds } from "@/hooks/queries/useLibraryKinds";
 import { useSession } from "@/features/session/useSession";
@@ -69,6 +70,9 @@ const Navigation = () => {
         <TimeframeContainer>
           <HighContrastToggle />
         </TimeframeContainer>
+        <ViewAsContainer>
+          <ViewAsSelector onChange={() => setIsOpen(false)} />
+        </ViewAsContainer>
 
         <NavList>
           {visibleStory(kinds).map((item) => (
@@ -131,6 +135,15 @@ const TimeframeContainer = styled("div", {
   padding: "0 20px 20px",
   borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
   marginBottom: "20px",
+});
+
+// Empty for everyone but administrators, so it takes no room then.
+const ViewAsContainer = styled("div", {
+  "&:not(:empty)": {
+    padding: "0 20px 20px",
+    borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+    marginBottom: "20px",
+  },
 });
 
 const NavTitle = styled("h2", {

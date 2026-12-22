@@ -1,6 +1,10 @@
-import { Container, Flex, VisuallyHidden } from "@radix-ui/themes";
+import { Box, Container, VisuallyHidden } from "@radix-ui/themes";
 import PageContainer from "@/components/PageContainer";
-import { DownloadAllButton } from "@/components/DownloadAllButton";
+import {
+  DownloadAllButtons,
+  DownloadAllDialog,
+} from "@/components/DownloadAllButton";
+import { useShareAll } from "@/hooks/useShareAll";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import ErrorState from "@/components/ErrorState";
 import { SummaryCard } from "./SummaryPage/SummaryCard";
@@ -8,9 +12,23 @@ import { useSummary } from "./SummaryPage/useSummary";
 
 export default function SummaryPage() {
   const { view, retry, summary } = useSummary();
-  if (view.kind === "loading") return <LoadingSpinner />;
+  // Owned here, outside the page's own states: drawing goes on while the page reloads.
+  const shareAll = useShareAll();
+  const dialog = <DownloadAllDialog shareAll={shareAll} />;
+  if (view.kind === "loading")
+    return (
+      <>
+        <LoadingSpinner />
+        {dialog}
+      </>
+    );
   if (view.kind === "error")
-    return <ErrorState error={view.error} onRetry={retry} />;
+    return (
+      <>
+        <ErrorState error={view.error} onRetry={retry} />
+        {dialog}
+      </>
+    );
 
   return (
     <PageContainer showTimeframe={false}>
@@ -19,10 +37,11 @@ export default function SummaryPage() {
           <h1>Your summary: {summary.timeframe.name}</h1>
         </VisuallyHidden>
         <SummaryCard {...summary} />
-        <Flex justify="center" mt="4">
-          <DownloadAllButton />
-        </Flex>
+        <Box mt="4" pb="6">
+          <DownloadAllButtons shareAll={shareAll} />
+        </Box>
       </Container>
+      {dialog}
     </PageContainer>
   );
 }

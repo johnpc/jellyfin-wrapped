@@ -9,18 +9,24 @@ const POSTERS = "**/Images/Primary*";
 const downloads = new WeakMap<Page, Download[]>();
 const zips = new WeakMap<Page, Record<string, Uint8Array>>();
 
-const files = (page: Page): Record<string, Uint8Array> => {
+/** The files of the zip the scenario downloaded, by name. */
+export const zipFiles = (page: Page): Record<string, Uint8Array> => {
   const zip = zips.get(page);
   if (!zip) throw new Error("No zip was downloaded");
   return zip;
 };
+const files = zipFiles;
+
+/** Notes every file the page downloads from now on. */
+export function watchDownloads(page: Page): void {
+  if (downloads.has(page)) return;
+  const seen: Download[] = [];
+  downloads.set(page, seen);
+  page.on("download", (download) => seen.push(download));
+}
 
 async function startDownload(page: Page): Promise<void> {
-  if (!downloads.has(page)) {
-    const seen: Download[] = [];
-    downloads.set(page, seen);
-    page.on("download", (download) => seen.push(download));
-  }
+  watchDownloads(page);
   await recordShareCaptures(page);
   await page.getByRole("button", { name: "Download all images" }).click();
 }

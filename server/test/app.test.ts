@@ -56,7 +56,8 @@ describe("playback report proxy", () => {
 
   async function query(
     sql: string,
-    token: string | null = "token-alice"
+    token: string | null = "token-alice",
+    userId?: string
   ): Promise<{
     status: number;
     body: { colums?: string[]; results?: string[][]; error?: string };
@@ -68,7 +69,9 @@ describe("playback report proxy", () => {
     const res = await fetch(`${base}/api/playback-report`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ query: sql }),
+      body: JSON.stringify(
+        userId === undefined ? { query: sql } : { query: sql, userId }
+      ),
     });
     return {
       status: res.status,
@@ -139,6 +142,36 @@ describe("playback report proxy", () => {
       "token-bob"
     );
     assert.deepEqual(bob.body.results, [["2"]]);
+  });
+
+  it("lets an administrator read another user's rows (#114)", async () => {
+    const root = await query(
+      "SELECT COUNT(*) FROM PlaybackActivity",
+      "token-root",
+      BOB
+    );
+    assert.equal(root.status, 200);
+    assert.deepEqual(root.body.results, [["2"]]);
+  });
+
+  it("refuses another user's rows to anyone who is not an administrator", async () => {
+    const res = await query(
+      "SELECT COUNT(*) FROM PlaybackActivity",
+      "token-alice",
+      BOB
+    );
+    assert.equal(res.status, 403);
+    assert.match(res.body.error ?? "", /administrator/);
+    // Naming yourself is not asking for anyone else.
+    const own = await query(
+      "SELECT COUNT(*) FROM PlaybackActivity",
+      "token-alice",
+      ALICE
+    );
+    assert.deepEqual(own.body.results, [["3"]]);
+    // A malformed id is refused before anything is looked up.
+    const bad = await query("SELECT 1", "token-root", "not a user id");
+    assert.equal(bad.status, 400);
   });
 
   it("cannot reach another user's rows by asking for them", async () => {

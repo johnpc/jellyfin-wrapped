@@ -24,6 +24,14 @@ export const getAuthenticatedJellyfinApi = (): Promise<Api> => {
 export const getActiveCredentials = (): SessionCredentials | null =>
   active?.credentials ?? null;
 
+// An administrator looking at another user's wrapped (#114). The ViewAsProvider sets it.
+let viewedUserId: string | undefined;
+export const setViewedUserId = (userId: string | undefined): void => {
+  viewedUserId = userId;
+};
+/** The user whose data queries read instead of the signed-in user's, if any. */
+export const getViewedUserId = (): string | undefined => viewedUserId;
+
 /** Remember the user id the server told us, for later synchronous reads. */
 export const rememberActiveUserId = (userId: string): void => {
   if (active) active.credentials = { ...active.credentials, userId };

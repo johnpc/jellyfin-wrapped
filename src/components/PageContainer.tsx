@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { ShareButton } from "@/components/ShareButton";
+import { ViewingBanner } from "@/components/ViewingBanner";
 import { OFFSCREEN } from "@/lib/share-constants";
 import { usePageShareCapture } from "@/hooks/usePageShareCapture";
 import { Box, Button, Flex } from "@radix-ui/themes";
@@ -74,6 +75,7 @@ const PageContainer = ({
           paddingBottom: "5rem",
         }}
       >
+        <ViewingBanner />
         {showTimeframe && (
           <p
             id={labelId}

@@ -1,6 +1,11 @@
 import { zipSync } from "fflate";
 
-export type ZipImage = { path: string; blob: Blob };
+export type ZipImage = {
+  path: string;
+  blob: Blob;
+  /** The user the image is about, when the zip holds more than one. */
+  folder?: string;
+};
 
 // Anything but letters and digits becomes one dash, so a name is safe on every system.
 const slug = (text: string): string =>
@@ -14,15 +19,22 @@ export const zipName = (
   ["wrapped", slug(username ?? ""), timeframeId].filter(Boolean).join("-") +
   ".zip";
 
-/** One zip of the images, numbered so they sort in the order of the story. */
+/**
+ * One zip of the images, numbered so they sort in the order of the story. Images with a
+ * folder go in a directory of that name, numbered within it.
+ */
 export async function zipImages(
   images: readonly ZipImage[],
   name: string
 ): Promise<File> {
   const files: Record<string, Uint8Array> = {};
-  for (const [i, { path, blob }] of images.entries()) {
-    const number = String(i + 1).padStart(2, "0");
-    files[`${number}-${slug(path)}.png`] = new Uint8Array(
+  const counts = new Map<string, number>();
+  for (const { path, blob, folder } of images) {
+    const dir = folder === undefined ? "" : `${slug(folder)}/`;
+    const count = (counts.get(dir) ?? 0) + 1;
+    counts.set(dir, count);
+    const number = String(count).padStart(2, "0");
+    files[`${dir}${number}-${slug(path)}.png`] = new Uint8Array(
       await blob.arrayBuffer()
     );
   }

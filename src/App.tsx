@@ -12,6 +12,7 @@ import { SessionProvider } from "./features/session/SessionProvider";
 import { RequireSession } from "./features/session/RequireSession";
 import { SessionExpiredError } from "./features/session/jellyfinClient";
 import { TimeframeProvider } from "./features/timeframe/TimeframeProvider";
+import { ViewAsProvider } from "./features/viewAs/ViewAsProvider";
 import { HiddenItemsProvider } from "./features/hidden/HiddenItemsProvider";
 import SplashPage from "./components/pages/SplashPage";
 import SignInPage from "./features/session/SignInPage";
@@ -121,14 +122,16 @@ function RootLayout() {
       <RouteEffects />
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
-          <TimeframeProvider>
-            <HiddenItemsProvider>
-              <Theme>
-                <Navigation />
-                <Outlet />
-              </Theme>
-            </HiddenItemsProvider>
-          </TimeframeProvider>
+          <ViewAsProvider>
+            <TimeframeProvider>
+              <HiddenItemsProvider>
+                <Theme>
+                  <Navigation />
+                  <Outlet />
+                </Theme>
+              </HiddenItemsProvider>
+            </TimeframeProvider>
+          </ViewAsProvider>
         </SessionProvider>
       </QueryClientProvider>
     </ErrorBoundary>
