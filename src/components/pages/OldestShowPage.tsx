@@ -17,16 +17,9 @@ export default function OldestShowPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--lime-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState title="No Show History" backgroundColor="var(--lime-8)" />
-    );
+  if (view.kind === "empty") return <EmptyState title="No Show History" />;
   const shows = view.data;
 
   const sortedShows = [...shows].sort(
@@ -40,7 +33,7 @@ export default function OldestShowPage() {
   const show = sortedShows[0];
 
   return (
-    <PageContainer backgroundColor="var(--lime-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

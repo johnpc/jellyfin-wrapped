@@ -42,23 +42,16 @@ export default function LiveTvReviewPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--blue-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState title="No Live TV Activity" backgroundColor="var(--blue-8)" />
-    );
+  if (view.kind === "empty") return <EmptyState title="No Live TV Activity" />;
   const sortedChannels = [...view.data].sort(
     (a: { duration: number }, b: { duration: number }) =>
       b.duration - a.duration
   );
 
   return (
-    <PageContainer backgroundColor="var(--blue-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

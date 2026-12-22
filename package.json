@@ -38,6 +38,7 @@
     "d3": "^7.9.0",
     "date-fns": "^4.1.0",
     "date-fns-holiday-us": "^1.1.0",
+    "fflate": "^0.8.4",
     "framer-motion": "^12.26.1",
     "html-to-image": "^1.11.13",
     "lucide-react": "^0.562.0",

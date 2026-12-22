@@ -17,20 +17,13 @@ export default function FirstWatchedPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--mint-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState title="Nothing Watched Yet" backgroundColor="var(--mint-8)" />
-    );
+  if (view.kind === "empty") return <EmptyState title="Nothing Watched Yet" />;
   const first = view.data;
 
   return (
-    <PageContainer backgroundColor="var(--mint-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

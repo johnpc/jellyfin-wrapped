@@ -13,8 +13,6 @@ import { usePageView } from "@/hooks/usePageView";
 import ErrorState from "../ErrorState";
 import { useItemImageUrl } from "@/hooks/useItemImageUrl";
 
-const BACKGROUND = "var(--bronze-8)";
-
 type MonthlyShowStats = {
   month: Date;
   topShow: { item: SimpleItemDto; watchTimeMinutes: number };
@@ -60,24 +58,19 @@ export default function ShowOfTheMonthPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor={BACKGROUND}
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
   if (view.kind === "empty")
     return (
       <EmptyState
         title="No Show of the Month Data"
         message="Only whole months are ranked, and this timeframe has none with a show watched."
-        backgroundColor={BACKGROUND}
       />
     );
   const stats = view.data;
 
   return (
-    <PageContainer backgroundColor={BACKGROUND}>
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

@@ -79,6 +79,7 @@ VITE_JELLYFIN_API_KEY=your-admin-api-key-here
 3. If server URL is not configured via environment variables, enter your Jellyfin server URL
 4. Log in with your Jellyfin credentials
 5. View your personalized media statistics!
+6. Share one page as an image with its Share button, or save every page's image in one zip with **Download all images** on the Summary page
 
 ## Development
 

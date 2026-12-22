@@ -1,10 +1,11 @@
-import { useId, type ReactNode, type RefObject } from "react";
+import { useId, type ReactNode } from "react";
 import { ShareButton } from "@/components/ShareButton";
 import { OFFSCREEN } from "@/lib/share-constants";
 import { usePageShareCapture } from "@/hooks/usePageShareCapture";
 import { Box, Button, Flex } from "@radix-ui/themes";
 import { useLocation, useNavigate } from "react-router-dom";
 import { styled } from "@stitches/react";
+import { pageColor } from "@/lib/page-colors";
 import { storyPosition } from "@/state/story";
 import { useLibraryKinds } from "@/hooks/queries/useLibraryKinds";
 import { useStoryKeyboard } from "@/hooks/useStoryKeyboard";
@@ -16,11 +17,6 @@ import { useFocusPageOnArrival } from "@/hooks/useFocusPageOnArrival";
 
 interface PageContainerProps {
   children: ReactNode;
-  backgroundColor?: string;
-  // Element to capture when sharing. Defaults to the page content.
-  shareRef?: RefObject<HTMLElement | null>;
-  // A compact card to share instead of the page. Rendered off screen at 360x640.
-  shareCard?: ReactNode;
   // False on pages with nothing to share.
   shareable?: boolean;
   // Show the selected timeframe, with its dates, at the top of the page. A page that already
@@ -37,15 +33,13 @@ const MENU_CLEARANCE = "3.5rem";
  */
 const PageContainer = ({
   children,
-  backgroundColor = "var(--purple-8)",
-  shareRef,
-  shareCard,
   shareable = true,
   showTimeframe = true,
 }: PageContainerProps) => {
   const { selected } = useTimeframe();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const backgroundColor = pageColor(pathname);
   const { data: kinds } = useLibraryKinds();
   const position = storyPosition(pathname, kinds);
   const previous = position.kind === "inside" ? position.previous : undefined;
@@ -54,8 +48,6 @@ const PageContainer = ({
   const { card, cardRef, pageRef, boxRef, capture } = usePageShareCapture({
     pathname,
     backgroundColor,
-    shareRef,
-    shareCard,
   });
   const high = useHighContrast();
   const labelId = useId();

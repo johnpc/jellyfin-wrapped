@@ -24,19 +24,14 @@ export default function GenreReviewPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={retryAll([movies, shows])}
-        backgroundColor="var(--pink-8)"
-      />
+      <ErrorState error={view.error} onRetry={retryAll([movies, shows])} />
     );
-  if (view.kind === "empty")
-    return <EmptyState title="No Genre Data" backgroundColor="var(--pink-8)" />;
+  if (view.kind === "empty") return <EmptyState title="No Genre Data" />;
   const topGenreData = topGenreOf(view.data);
   if (!topGenreData) return null;
 
   return (
-    <PageContainer backgroundColor="var(--pink-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

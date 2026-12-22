@@ -23,22 +23,15 @@ export default function ShowReviewPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--yellow-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState title="No Shows Watched" backgroundColor="var(--yellow-8)" />
-    );
+  if (view.kind === "empty") return <EmptyState title="No Shows Watched" />;
   const visibleShows = view.data.filter(
     (show) => visible([show.item]).length > 0
   );
 
   return (
-    <PageContainer backgroundColor="var(--yellow-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

@@ -19,20 +19,13 @@ export default function MoviesReviewPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--purple-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState title="No Movies Watched" backgroundColor="var(--purple-8)" />
-    );
+  if (view.kind === "empty") return <EmptyState title="No Movies Watched" />;
   const visibleMovies = visible(view.data);
 
   return (
-    <PageContainer backgroundColor="var(--purple-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

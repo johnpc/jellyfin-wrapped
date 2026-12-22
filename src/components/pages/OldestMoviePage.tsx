@@ -16,16 +16,9 @@ export default function OldestMoviePage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--teal-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState title="No Movie History" backgroundColor="var(--teal-8)" />
-    );
+  if (view.kind === "empty") return <EmptyState title="No Movie History" />;
   const movies = view.data;
 
   const sortedMovies = [...movies].sort(
@@ -39,7 +32,7 @@ export default function OldestMoviePage() {
   const movie = sortedMovies[0];
 
   return (
-    <PageContainer backgroundColor="var(--teal-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

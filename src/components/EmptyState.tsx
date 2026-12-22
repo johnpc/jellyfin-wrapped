@@ -6,16 +6,14 @@ import PageContainer from "./PageContainer";
 interface EmptyStateProps {
   title: string;
   message?: string;
-  backgroundColor?: string;
 }
 
 export default function EmptyState({
   title,
   message = "No activity found for this category. Keep watching and check back later!",
-  backgroundColor = "var(--gray-8)",
 }: EmptyStateProps) {
   return (
-    <PageContainer backgroundColor={backgroundColor} shareable={false}>
+    <PageContainer shareable={false}>
       <Container size="4" p="4">
         <Grid gap="4" style={{ textAlign: "center", paddingTop: "20vh" }}>
           <motion.div

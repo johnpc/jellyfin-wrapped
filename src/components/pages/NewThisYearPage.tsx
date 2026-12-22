@@ -13,7 +13,6 @@ import PageContainer from "../PageContainer";
 import { usePageView } from "@/hooks/usePageView";
 import ErrorState from "../ErrorState";
 
-const BACKGROUND = "var(--sky-8)";
 // Per section; a busy library can add hundreds of titles in a year.
 const MAX_DISPLAY_ITEMS = 20;
 
@@ -72,18 +71,13 @@ export default function NewThisYearPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor={BACKGROUND}
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
   if (view.kind === "empty")
     return (
       <EmptyState
         title="Nothing New in the Library"
         message="No movies or shows were added to Jellyfin in this timeframe."
-        backgroundColor={BACKGROUND}
       />
     );
   const added = view.data;
@@ -91,7 +85,7 @@ export default function NewThisYearPage() {
   const shows = added.filter((entry) => entry.kind === "show");
 
   return (
-    <PageContainer backgroundColor={BACKGROUND}>
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

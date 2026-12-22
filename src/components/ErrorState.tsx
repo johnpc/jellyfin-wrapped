@@ -7,14 +7,12 @@ import PageContainer from "./PageContainer";
 export default function ErrorState({
   error,
   onRetry,
-  backgroundColor = "var(--gray-8)",
 }: {
   error: Error;
   onRetry: () => void;
-  backgroundColor?: string;
 }) {
   return (
-    <PageContainer backgroundColor={backgroundColor}>
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="4" style={{ textAlign: "center", paddingTop: "20vh" }}>
           <motion.div

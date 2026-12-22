@@ -16,23 +16,14 @@ export default function FavoriteDirectorsPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--jade-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
   if (view.kind === "empty")
-    return (
-      <EmptyState
-        title="No Favorite Directors Yet"
-        backgroundColor="var(--jade-8)"
-      />
-    );
+    return <EmptyState title="No Favorite Directors Yet" />;
   const favoriteDirectors = view.data;
 
   return (
-    <PageContainer backgroundColor="var(--jade-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

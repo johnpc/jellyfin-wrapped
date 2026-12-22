@@ -22,23 +22,14 @@ export default function CriticallyAcclaimedPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={retryAll([movies, shows])}
-        backgroundColor="var(--cyan-8)"
-      />
+      <ErrorState error={view.error} onRetry={retryAll([movies, shows])} />
     );
   if (view.kind === "empty")
-    return (
-      <EmptyState
-        title="No Critically Acclaimed Titles"
-        backgroundColor="var(--cyan-8)"
-      />
-    );
+    return <EmptyState title="No Critically Acclaimed Titles" />;
   const topContent = getTopRatedContent(...view.data);
 
   return (
-    <PageContainer backgroundColor="var(--cyan-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

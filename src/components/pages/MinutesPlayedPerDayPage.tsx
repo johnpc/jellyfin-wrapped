@@ -34,19 +34,10 @@ export default function MinutesPlayedPerDayPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={retryAll([playback, patterns])}
-        backgroundColor="var(--amber-8)"
-      />
+      <ErrorState error={view.error} onRetry={retryAll([playback, patterns])} />
     );
   if (view.kind === "empty")
-    return (
-      <EmptyState
-        title="No Daily Viewing Data"
-        backgroundColor="var(--amber-8)"
-      />
-    );
+    return <EmptyState title="No Daily Viewing Data" />;
   const [playbackData, viewingPatterns] = view.data;
 
   const chartWidth = Math.min(containerWidth - 40, 800);
@@ -80,7 +71,7 @@ export default function MinutesPlayedPerDayPage() {
   const totalHours = Math.floor(totalMinutes / 60);
 
   return (
-    <PageContainer backgroundColor="var(--amber-8)">
+    <PageContainer>
       <Container size="4" p="4" ref={containerRef}>
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

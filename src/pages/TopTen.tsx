@@ -9,8 +9,6 @@ import PageContainer from "@/components/PageContainer";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import { usePageView } from "@/hooks/usePageView";
-import { TopTenShareCard } from "@/components/share/cards/TopTenShareCard";
-import { formatTimeframeLabel, getCurrentTimeframe } from "@/lib/timeframe";
 import { Container, Grid } from "@radix-ui/themes";
 import { motion } from "framer-motion";
 import { Title } from "@/components/ui/styled";
@@ -25,34 +23,20 @@ export const TopTen = () => {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--purple-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
   if (view.kind === "empty")
     return (
       <EmptyState
         title="Nothing Watched Yet"
         message="No movies or shows were played in this timeframe."
-        backgroundColor="var(--purple-8)"
       />
     );
   const data = view.data;
   const both = data.movies.length > 0 && data.shows.length > 0;
 
   return (
-    <PageContainer
-      backgroundColor="var(--purple-8)"
-      shareCard={
-        <TopTenShareCard
-          movies={data.movies}
-          shows={data.shows}
-          subtitle={formatTimeframeLabel(getCurrentTimeframe())}
-        />
-      }
-    >
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>
