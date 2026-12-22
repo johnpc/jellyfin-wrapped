@@ -84,10 +84,7 @@ export async function snapshot(
 
 // An element that is already the shape of the image (a card). Margin is zeroed because the
 // capture copies the resolved margin of a centred card and shifts it inside its own frame.
-export async function renderElement(
-  el: HTMLElement,
-  opts: { flat?: boolean } = {}
-): Promise<Blob> {
+async function renderElement(el: HTMLElement): Promise<Blob> {
   await loadImages(el);
   // Always the card's own size, so a card laid out narrower on a phone still makes a
   // full-size image.
@@ -97,10 +94,21 @@ export async function renderElement(
       margin: "0",
       width: `${CARD_W}px`,
       height: `${CARD_H}px`,
-      ...(opts.flat ? { borderRadius: "0" } : {}),
     },
     { width: CARD_W, height: CARD_H }
   );
+}
+
+/** The image of the card in `holder`, or null when the card had nothing to show. */
+export async function captureCard(holder: HTMLElement): Promise<Blob | null> {
+  if (!holder.firstElementChild) return null;
+  // Tagged only while it is the capture, so tests see exactly one source per share.
+  holder.dataset.shareCapture = "card";
+  try {
+    return await renderElement(holder);
+  } finally {
+    delete holder.dataset.shareCapture;
+  }
 }
 
 export const makeFile = (blob: Blob, name: string) =>

@@ -20,23 +20,13 @@ export default function ActivityCalendarPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--indigo-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState
-        title="No Viewing Activity"
-        backgroundColor="var(--indigo-8)"
-      />
-    );
+  if (view.kind === "empty") return <EmptyState title="No Viewing Activity" />;
   const data = view.data;
 
   return (
-    <PageContainer backgroundColor="var(--indigo-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Card className="p-6">
           <Title as={motion.h1} className="text-2xl font-bold mb-4">

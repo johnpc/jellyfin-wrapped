@@ -5,7 +5,7 @@ import { UsageSection } from "../parts/UsageSection";
 
 export function DeviceCard({ bg }: CardProps) {
   const { data } = useDeviceStats();
-  if (!data) return null;
+  if (!data?.deviceUsage.length) return null;
   return (
     <ShareShell bg={bg} title="Your Viewing Devices" subtitle="Where you watch">
       <UsageSection

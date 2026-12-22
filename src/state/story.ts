@@ -63,6 +63,11 @@ export const storyStart = (kinds: readonly MediaKind[] | undefined): string =>
   visibleStory(kinds)[0].path;
 export const STORY_EXIT = "/";
 
+/** The story's own spelling of a route, or undefined outside the story. */
+export const storyPath = (pathname: string): string | undefined =>
+  STORY.find((entry) => entry.path.toLowerCase() === pathname.toLowerCase())
+    ?.path;
+
 export type StoryPosition =
   | { kind: "outside" }
   | {

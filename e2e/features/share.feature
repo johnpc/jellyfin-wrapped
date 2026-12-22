@@ -52,3 +52,51 @@ Feature: Share a page as an image
     When I open the "/summary" page
     And I tap the Share button
     Then the share image is 720 by 1280 pixels
+
+  Scenario: The Summary page downloads every page's image in one zip
+    When I open the "/summary" page
+    And I download all images
+    Then a zip named "wrapped-john-last-12-months.zip" is downloaded
+    And the zip holds a 720 by 1280 PNG for every page in the story, in order
+    And every image in the zip was drawn from a card
+    And every image in the zip is filled to its edges
+    And no word in the image is broken across lines
+    And no page error was logged
+
+  Scenario: Pages with nothing to show are left out of the zip
+    Given I open the sign-in page
+    When I sign in as "casey" with password "wrapped"
+    Then I see the loading screen finish
+    When I open the "/summary" page
+    And I download all images
+    Then a zip named "wrapped-casey-last-12-months.zip" is downloaded
+    And the zip holds only "01-new-this-year.png, 02-summary.png"
+    And every image in the zip is filled to its edges
+
+  Scenario: The zip skips pages for libraries the user cannot see
+    Given I open the sign-in page
+    When I sign in as "mia" with password "wrapped"
+    Then I see the loading screen finish
+    When I open the "/summary" page
+    And I download all images
+    Then a zip named "wrapped-mia-last-12-months.zip" is downloaded
+    And the zip has no image of "shows, oldest-show, tv, music-videos"
+
+  Scenario: The download says when a page's data could not be loaded
+    Given the library's new titles cannot be loaded
+    When I open the "/summary" page
+    And I download all images
+    Then a zip named "wrapped-john-last-12-months.zip" is downloaded
+    And the zip has no image of "new-this-year"
+    And the download says that pages may be missing
+
+  Scenario: Cancelling stops the download, and it can be started again
+    Given posters never finish loading
+    When I open the "/summary" page
+    And I start downloading all images
+    And I cancel the download
+    Then nothing was downloaded
+    When posters load again
+    And I download all images
+    Then a zip named "wrapped-john-last-12-months.zip" is downloaded
+    And only one file was downloaded

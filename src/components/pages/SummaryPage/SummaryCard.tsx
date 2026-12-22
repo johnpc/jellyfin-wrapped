@@ -1,4 +1,3 @@
-import type { Ref } from "react";
 import { cardGradient, useHighContrast } from "@/lib/contrast";
 import { formatTimeframeRange, type TimeframeOption } from "@/lib/timeframe";
 import { CARD_PAD, CARD_W, SHARE_ASPECT } from "@/lib/share-constants";
@@ -8,7 +7,6 @@ import { SummaryPoster } from "./SummaryPoster";
 import { SummaryStat } from "./SummaryStat";
 
 export type SummaryCardProps = {
-  ref: Ref<HTMLDivElement>;
   timeframe: TimeframeOption;
   hours: number;
   topMovie?: SimpleItemDto;
@@ -16,11 +14,12 @@ export type SummaryCardProps = {
   movies: number;
   shows: number;
   songs: number;
+  /** Corner radius; the share image has square corners. */
+  radius?: number;
 };
 
-// The summary itself: a 9:16 card on the page, captured as it is when shared.
+// The summary itself: a 9:16 card, on the page and as its share image.
 export function SummaryCard({
-  ref,
   timeframe,
   hours,
   topMovie,
@@ -28,12 +27,12 @@ export function SummaryCard({
   movies,
   shows,
   songs,
+  radius = 24,
 }: SummaryCardProps) {
   const watermark = getWatermark();
   const high = useHighContrast();
   return (
     <div
-      ref={ref}
       data-share-contrast={high ? "high" : undefined}
       style={{
         width: "100%",
@@ -42,7 +41,7 @@ export function SummaryCard({
         aspectRatio: SHARE_ASPECT,
         boxSizing: "border-box",
         padding: CARD_PAD,
-        borderRadius: 24,
+        borderRadius: radius,
         color: "white",
         display: "flex",
         flexDirection: "column",

@@ -25,16 +25,9 @@ export default function DeviceStatsPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor="var(--violet-8)"
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState title="No Device Stats" backgroundColor="var(--violet-8)" />
-    );
+  if (view.kind === "empty") return <EmptyState title="No Device Stats" />;
   const deviceStats = view.data;
 
   const deviceData = deviceStats.deviceUsage.map(
@@ -59,7 +52,7 @@ export default function DeviceStatsPage() {
   );
 
   return (
-    <PageContainer backgroundColor="var(--violet-8)">
+    <PageContainer>
       <Container size="4" p="4" ref={containerRef}>
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

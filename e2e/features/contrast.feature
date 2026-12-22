@@ -26,6 +26,7 @@ Feature: High contrast
       | /unfinished-shows     |
       | /critically-acclaimed |
       | /tv                   |
+      | /summary              |
 
   Scenario: The choice is kept when the page is reloaded
     When I open the "/shows" page

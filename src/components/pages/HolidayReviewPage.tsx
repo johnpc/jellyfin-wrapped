@@ -33,25 +33,14 @@ export default function HolidayReviewPage() {
   );
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
-    return (
-      <ErrorState
-        error={view.error}
-        onRetry={retryAll(queries)}
-        backgroundColor="var(--grass-8)"
-      />
-    );
+    return <ErrorState error={view.error} onRetry={retryAll(queries)} />;
   if (view.kind === "empty")
-    return (
-      <EmptyState
-        title="No Holiday Viewing Data"
-        backgroundColor="var(--grass-8)"
-      />
-    );
+    return <EmptyState title="No Holiday Viewing Data" />;
   const [christmasItems, christmasEveItems, halloweenItems, valentinesItems] =
     view.data.map((items) => visible(items));
 
   return (
-    <PageContainer backgroundColor="var(--grass-8)">
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

@@ -12,8 +12,6 @@ import { usePageView } from "@/hooks/usePageView";
 import ErrorState from "../ErrorState";
 import { useItemImageUrl } from "@/hooks/useItemImageUrl";
 
-const BACKGROUND = "var(--plum-8)";
-
 function UnfinishedShowCard({ show }: { show: UnfinishedShowDto }) {
   const posterUrl = useItemImageUrl(show.item.id);
   return (
@@ -53,20 +51,13 @@ export default function UnfinishedShowsPage() {
   if (view.kind === "loading") return <LoadingSpinner />;
   if (view.kind === "error")
     return (
-      <ErrorState
-        error={view.error}
-        onRetry={() => void query.refetch()}
-        backgroundColor={BACKGROUND}
-      />
+      <ErrorState error={view.error} onRetry={() => void query.refetch()} />
     );
-  if (view.kind === "empty")
-    return (
-      <EmptyState title="No Unfinished Shows" backgroundColor={BACKGROUND} />
-    );
+  if (view.kind === "empty") return <EmptyState title="No Unfinished Shows" />;
   const shows = view.data;
 
   return (
-    <PageContainer backgroundColor={BACKGROUND}>
+    <PageContainer>
       <Container size="4" p="4">
         <Grid gap="6">
           <div style={{ textAlign: "center" }}>

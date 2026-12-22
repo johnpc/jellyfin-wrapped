@@ -18,11 +18,13 @@ import { OldestMovieCard } from "./cards/OldestMovieCard";
 import { OldestShowCard } from "./cards/OldestShowCard";
 import { ShowOfMonthCard } from "./cards/ShowOfMonthCard";
 import { ShowsCard } from "./cards/ShowsCard";
+import { SummaryShareCard } from "./cards/SummaryShareCard";
+import { TopTenCard } from "./cards/TopTenCard";
 import { UnfinishedCard } from "./cards/UnfinishedCard";
 
-// Every story page shares a purpose-built 9:16 card (TopTen and Summary bring their own; see
-// registry.test.ts). A card with nothing to show falls back to a poster wall or the page.
+// Every story page shares a purpose-built 9:16 card (see registry.test.ts). A card with nothing to show falls back to a poster wall or the page.
 export const SHARE_CARDS: Record<string, ComponentType<CardProps>> = {
+  "/TopTen": TopTenCard,
   "/first-watched": FirstWatchedCard,
   "/audio": AudioCard,
   "/music-videos": MusicVideosCard,
@@ -42,4 +44,5 @@ export const SHARE_CARDS: Record<string, ComponentType<CardProps>> = {
   "/directors": DirectorsCard,
   "/genres": GenreCard,
   "/unfinished-shows": UnfinishedCard,
+  "/summary": SummaryShareCard,
 };
