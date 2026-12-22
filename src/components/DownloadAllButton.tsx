@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { SHARE_CARDS } from "@/components/share/registry";
 import { useShareAll } from "@/hooks/useShareAll";
 import { pageColor } from "@/lib/page-colors";
-import { saveFile } from "@/lib/share";
+import { canShareFile, saveFile, shareFile } from "@/lib/share";
 import { OFFSCREEN } from "@/lib/share-constants";
 import { pageBeingDrawn, type ShareAllState } from "@/state/shareAll";
 
@@ -75,6 +75,16 @@ export function DownloadAllButton() {
             {state.phase === "ready" && (
               <Button variant="soft" onClick={() => saveFile(state.zip)}>
                 Download again
+              </Button>
+            )}
+            {state.phase === "ready" && canShareFile(state.zip) && (
+              <Button
+                color="green"
+                onClick={() =>
+                  void shareFile(state.zip).catch(() => saveFile(state.zip))
+                }
+              >
+                Share
               </Button>
             )}
             {state.phase === "failed" && (
