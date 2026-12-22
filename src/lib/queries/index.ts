@@ -18,6 +18,7 @@ export * from "./shows";
 
 // Audio
 export * from "./audio";
+export * from "./books";
 
 // Live TV
 export * from "./livetv";

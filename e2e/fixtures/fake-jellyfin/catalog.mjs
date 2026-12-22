@@ -21,6 +21,7 @@ const ALL_LIBRARY_TYPES = [
   "music",
   "musicvideos",
   "livetv",
+  "books",
 ];
 
 /** The user's top-level libraries, as GET /UserViews returns them. */
@@ -413,6 +414,46 @@ for (const a of ALBUM_ROWS) {
         Genres: ["Indie"],
         ImageTags: own ? { Primary: tag(`${t}-own`) } : {},
         _noImage: !own,
+      })
+    );
+  });
+}
+
+// --- Books: one audiobook in a single file, one split into chapter files that share an
+// album title and author, as Jellyfin reads them.
+export const BOOKS = [];
+{
+  const lantern = add("AudioBook", "The Lantern Keeper", {
+    MediaType: "Audio",
+    Album: "The Lantern Keeper",
+    AlbumArtist: "Ada Quill",
+    Artists: ["Ada Quill"],
+    ProductionYear: 2019,
+    RunTimeTicks: minutes(7 * 60),
+    Genres: ["Audiobook"],
+  });
+  BOOKS.push(lantern);
+  const salt = add("MusicAlbum", "Salt and Starlight", {
+    IsFolder: true,
+    MediaType: null,
+    AlbumArtist: "Rowan Vale",
+    Artists: ["Rowan Vale"],
+    ProductionYear: 2023,
+  });
+  ["Part 1", "Part 2", "Part 3"].forEach((part, i) => {
+    BOOKS.push(
+      add("AudioBook", `Salt and Starlight - ${part}`, {
+        MediaType: "Audio",
+        ParentId: salt.Id,
+        AlbumId: salt.Id,
+        Album: "Salt and Starlight",
+        AlbumArtist: "Rowan Vale",
+        Artists: ["Rowan Vale"],
+        IndexNumber: i + 1,
+        ProductionYear: 2023,
+        RunTimeTicks: minutes(3 * 60),
+        Genres: ["Audiobook"],
+        ImageTags: { Primary: salt.ImageTags.Primary },
       })
     );
   });

@@ -2,6 +2,7 @@
 // All timing is arithmetic on the row index, so the same rows come out on every run;
 // only the anchor month moves with the calendar.
 import {
+  BOOKS,
   CHANNEL,
   EPISODES,
   MOVIES,
@@ -150,6 +151,11 @@ for (let k = 0; k < 60; k++) {
     0
   );
 }
+
+// Books: The Lantern Keeper once (2 h), Salt and Starlight part by part (3 x 2.5 h).
+play(stamp(3, 9, 21, 15), BOOKS[0], 2, 2 * 3600);
+for (let i = 1; i <= 3; i++)
+  play(stamp(7, 10 + i * 3, 22, 5), BOOKS[i], 2, 150 * 60);
 
 // Music videos, live TV, a playlist.
 play(stamp(4, 18, 17, 10), MUSIC_VIDEOS[0], 1, seconds(MUSIC_VIDEOS[0]));

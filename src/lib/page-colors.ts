@@ -10,6 +10,7 @@ const PAGE_COLORS: Record<string, string> = {
   "/shows": "var(--yellow-8)",
   "/audio": "var(--red-8)",
   "/music-videos": "var(--red-8)",
+  "/books": "var(--brown-8)",
   "/actors": "var(--orange-8)",
   "/directors": "var(--jade-8)",
   "/genres": "var(--pink-8)",

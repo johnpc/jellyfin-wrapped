@@ -18,6 +18,7 @@ Feature: Share a page as an image
       | path           | file                       |
       | /TopTen        | wrapped-TopTen.png         |
       | /movies        | wrapped-movies.png         |
+      | /books         | wrapped-books.png          |
       | /new-this-year | wrapped-new-this-year.png  |
       | /punch-card    | wrapped-punch-card.png     |
       | /summary       | wrapped-summary.png        |

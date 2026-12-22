@@ -1,8 +1,10 @@
 import { expect } from "@playwright/test";
+import { STORY } from "../../src/state/story";
 import { Given, When, Then } from "./fixtures";
 import { scrollPastImages } from "./scroll-images";
 
-const STORY_LENGTH = 21;
+// Every page john can see: he has every kind of library.
+const STORY_LENGTH = STORY.length;
 
 // Used as both Given and When in the features; one definition serves both.
 Given("I open the {string} page", async ({ page }, path: string) => {

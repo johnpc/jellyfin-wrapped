@@ -4,7 +4,13 @@
 // can never drift between them.
 
 /** What a user's libraries can hold, which decides the pages worth showing them. */
-export type MediaKind = "movies" | "shows" | "music" | "musicVideos" | "liveTv";
+export type MediaKind =
+  | "movies"
+  | "shows"
+  | "music"
+  | "musicVideos"
+  | "liveTv"
+  | "books";
 
 /** A page is shown when the user can see at least one of `requires`; none listed means always. */
 export type StoryPage = {
@@ -26,6 +32,7 @@ export const STORY: readonly StoryPage[] = [
   page("/shows", "TV Shows", "shows"),
   page("/audio", "Music", "music"),
   page("/music-videos", "Music Videos", "musicVideos"),
+  page("/books", "Books", "books"),
   page("/actors", "Favorite Actors", "movies", "shows"),
   page("/directors", "Favorite Directors", "movies", "shows"),
   page("/genres", "Genres", "movies", "shows"),

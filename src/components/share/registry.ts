@@ -3,6 +3,7 @@ import type { CardProps } from "./types";
 import { ActorsCard } from "./cards/ActorsCard";
 import { DirectorsCard } from "./cards/DirectorsCard";
 import { AudioCard } from "./cards/AudioCard";
+import { BooksCard } from "./cards/BooksCard";
 import { CalendarCard } from "./cards/CalendarCard";
 import { CriticalCard } from "./cards/CriticalCard";
 import { DeviceCard } from "./cards/DeviceCard";
@@ -28,6 +29,7 @@ export const SHARE_CARDS: Record<string, ComponentType<CardProps>> = {
   "/first-watched": FirstWatchedCard,
   "/audio": AudioCard,
   "/music-videos": MusicVideosCard,
+  "/books": BooksCard,
   "/tv": LiveTvCard,
   "/critically-acclaimed": CriticalCard,
   "/oldest-movie": OldestMovieCard,
