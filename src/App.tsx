@@ -20,6 +20,7 @@ import MoviesReviewPage from "./components/pages/MoviesReviewPage";
 import ShowReviewPage from "./components/pages/ShowReviewPage";
 import LiveTvReviewPage from "./components/pages/LiveTvReviewPage";
 import AudioReviewPage from "./components/pages/AudioReviewPage";
+import BooksPage from "./components/pages/BooksPage";
 import FavoriteActorsPage from "./components/pages/FavoriteActorsPage";
 import FavoriteDirectorsPage from "./components/pages/FavoriteDirectorsPage";
 import OldestShowPage from "./components/pages/OldestShowPage";
@@ -200,6 +201,10 @@ const router = createBrowserRouter([
           {
             path: "/directors",
             element: <FavoriteDirectorsPage />,
+          },
+          {
+            path: "/books",
+            element: <BooksPage />,
           },
           {
             path: "/music-videos",

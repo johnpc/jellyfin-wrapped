@@ -9,6 +9,7 @@ const ALL_KINDS: MediaKind[] = [
   "music",
   "musicVideos",
   "liveTv",
+  "books",
 ];
 
 const BY_LIBRARY: Record<string, MediaKind> = {
@@ -17,6 +18,7 @@ const BY_LIBRARY: Record<string, MediaKind> = {
   music: "music",
   musicvideos: "musicVideos",
   livetv: "liveTv",
+  books: "books",
 };
 
 /**

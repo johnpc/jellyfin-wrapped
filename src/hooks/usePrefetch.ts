@@ -11,6 +11,7 @@ import { useAudio } from "./queries/useAudio";
 import { useLiveTvChannels } from "./queries/useLiveTvChannels";
 import { useUnfinishedShows } from "./queries/useUnfinishedShows";
 import { useMusicVideos } from "./queries/useMusicVideos";
+import { useBooks } from "./queries/useBooks";
 import { useViewingPatterns } from "./queries/useViewingPatterns";
 import { useMonthlyShowStats } from "./queries/useMonthlyShowStats";
 import { useMinutesPlayedPerDay } from "./queries/useMinutesPlayedPerDay";
@@ -82,6 +83,11 @@ export function usePrefetch(): PrefetchProgress {
       message: "Rolling the music videos...",
       query: useMusicVideos(),
       requires: ["musicVideos"],
+    },
+    {
+      message: "Opening your books...",
+      query: useBooks(),
+      requires: ["books"],
     },
     {
       message: "Reading your viewing patterns...",
