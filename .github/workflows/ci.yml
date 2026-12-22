@@ -57,6 +57,7 @@ jobs:
             libraries,
             a11y,
             contrast,
+            view-as,
           ]
     steps:
       - uses: actions/checkout@v4
